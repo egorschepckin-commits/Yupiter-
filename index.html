@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ЮПИТЕР — Расписание</title>
+<meta name="theme-color" content="#6c5ce7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ЮПИТЕР">
+<link rel="manifest" href="./manifest.json">
+<style>
+:root {
+  --bg-color:#0d0d15; --card-bg:#19192b; --text-main:#fff; --text-muted:#8a8a9e;
+  --accent:#6c5ce7; --accent-grad:linear-gradient(135deg,#6c5ce7,#4a90e2);
+  --border-radius:20px;
+  --font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+.light-theme { --bg-color:#f4f4f9; --card-bg:#fff; --text-main:#1e1e2f; --text-muted:#77778a; }
+.font-serif { --font-family: Georgia,'Times New Roman',Times,serif; }
+.font-mono { --font-family:'Courier New',Courier,monospace; }
+.font-hand { --font-family:'Comic Sans MS',cursive,sans-serif; }
+* { box-sizing:border-box; margin:0; padding:0; font-family:var(--font-family); -webkit-tap-highlight-color:transparent; }
+html,body { scrollbar-width:none; -ms-overflow-style:none; overflow-x:hidden; }
+html::-webkit-scrollbar,body::-webkit-scrollbar,.app-container::-webkit-scrollbar { display:none; width:0; height:0; }
+body { background:var(--bg-color); color:var(--text-main); display:flex; justify-content:center; min-height:100vh; transition:background .3s; }
+.app-container { width:100%; max-width:420px; padding:20px 16px 100px; position:relative; overflow-x:hidden; -webkit-overflow-scrolling:touch; }
+.screen { display:none; animation:fadeIn .2s ease; }
+.screen.active { display:block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:translateY(0)} }
+.header { display:flex; align-items:center; gap:12px; margin-bottom:20px; }
+.header-title h1 { font-size:20px; font-weight:800; letter-spacing:.5px; }
+.header-title p { font-size:12px; color:var(--text-muted); }
+
+.avatar-neon {
+  width:54px; height:40px; border-radius:50%; position:relative; overflow:hidden; flex-shrink:0;
+  background: radial-gradient(ellipse at 65% 70%,rgba(255,190,170,.35) 0%,transparent 55%),
+              radial-gradient(ellipse at 50% 40%,#9a5e52 0%,#6e413a 40%,#3d2422 75%,#221312 100%);
+  box-shadow:0 0 14px rgba(255,140,110,.35),0 0 28px rgba(255,120,90,.15),inset 0 2px 6px rgba(255,220,200,.18),inset 0 -6px 12px rgba(0,0,0,.55);
+  display:flex; align-items:center; justify-content:center; padding:4px 5px; animation:avatarPulse 2.8s ease-in-out infinite;
+}
+.avatar-neon::before { content:''; position:absolute; top:4px; left:12px; width:24px; height:8px; border-radius:50%; background:rgba(255,230,220,.18); filter:blur(2px); pointer-events:none; }
+@keyframes avatarPulse {
+  0%,100% { box-shadow:0 0 14px rgba(255,140,110,.35),0 0 28px rgba(255,120,90,.15),inset 0 2px 6px rgba(255,220,200,.18),inset 0 -6px 12px rgba(0,0,0,.55); }
+  50% { box-shadow:0 0 18px rgba(255,150,120,.5),0 0 34px rgba(255,120,90,.25),inset 0 2px 6px rgba(255,220,200,.22),inset 0 -6px 12px rgba(0,0,0,.55); }
+}
+.avatar-neon .matrix { display:grid; grid-template-columns:repeat(5,1fr); grid-template-rows:repeat(5,1fr); gap:2px; width:100%; height:100%; align-items:center; justify-items:center; position:relative; z-index:1; }
+.avatar-neon .oval { width:6px; height:4px; border-radius:50%; background:radial-gradient(ellipse at 40% 35%,#fff0e8 0%,#ffd2c0 45%,#e8a08c 100%); box-shadow:0 0 4px #ffb9a6,0 0 9px rgba(255,170,140,.55); }
+.avatar-neon .dot { width:3px; height:2px; border-radius:50%; background:#ffd5c6; box-shadow:0 0 3px #ffb9a6; opacity:.95; }
+.avatar-neon .empty { background:transparent; box-shadow:none; }
+.avatar-neon .big-oval { position:absolute; right:2px; bottom:3px; width:20px; height:12px; border-radius:50%; background:radial-gradient(ellipse at 35% 30%,#fff4ee 0%,#ffd5c6 50%,#eba996 100%); box-shadow:0 0 8px #ffb9a6,0 0 16px rgba(255,170,140,.65); z-index:2; }
+
+.card { background:var(--card-bg); border-radius:var(--border-radius); padding:16px; margin-bottom:14px; border:1px solid rgba(255,255,255,.04); }
+.hero-card { background:var(--accent-grad); border-radius:var(--border-radius); padding:20px; color:#fff; position:relative; overflow:hidden; margin-bottom:14px; cursor:pointer; }
+.hero-card::after { content:''; position:absolute; right:-30px; top:-30px; width:150px; height:150px; background:rgba(255,255,255,.1); border-radius:50%; }
+.hero-card.break-mode { background:linear-gradient(135deg,#ff5a8a,#ff8a5a); }
+.badge { background:rgba(255,255,255,.2); padding:4px 10px; border-radius:10px; font-size:11px; display:inline-block; margin-bottom:10px; }
+.hero-subject { font-size:22px; font-weight:700; margin-bottom:5px; min-height:28px; }
+.hero-subject.empty { opacity:0; pointer-events:none; }
+.hero-timer { font-size:52px; font-weight:300; letter-spacing:1px; margin-bottom:8px; font-variant-numeric:tabular-nums; }
+.hero-subtext { font-size:12px; opacity:.8; margin-bottom:10px; }
+.progress-bar { height:5px; background:rgba(255,255,255,.25); border-radius:5px; overflow:hidden; }
+.progress-fill { height:100%; background:#fff; width:60%; border-radius:5px; transition:width 1s linear; }
+
+.next-lesson-card { display:flex; justify-content:space-between; align-items:center; padding:14px 16px; }
+.next-left { display:flex; align-items:center; gap:12px; }
+.circle-num { width:26px; height:26px; border-radius:50%; background:rgba(108,92,231,.2); color:var(--accent); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:bold; flex-shrink:0; }
+.next-info span { font-size:11px; color:var(--text-muted); display:block; }
+.next-info strong { font-size:14px; }
+.next-time { font-size:12px; color:var(--text-muted); }
+
+.schedule-capsule { background:var(--card-bg); border-radius:var(--border-radius); padding:14px 12px 12px; margin-bottom:14px; border:1px solid rgba(255,255,255,.04); }
+.capsule-title { font-size:12px; color:var(--text-muted); margin-bottom:10px; padding-left:4px; }
+.schedule-list { display:flex; flex-direction:column; gap:0; }
+.schedule-item { display:flex; align-items:center; justify-content:space-between; padding:12px 14px; background:transparent; border-radius:14px; transition:background .2s; cursor:pointer; }
+.schedule-capsule .schedule-item + .schedule-item { border-top:1px solid rgba(255,255,255,.04); }
+.schedule-capsule .schedule-item.active { background:rgba(108,92,231,.25); border:1px solid rgba(108,92,231,.4); }
+.schedule-capsule .schedule-item.break-active { background:rgba(255,90,138,.18); border:1px solid rgba(255,90,138,.4); }
+.schedule-item.active .circle-num { background:var(--accent); color:#fff; }
+.schedule-item.break-active .circle-num { background:#ff5a8a; color:#fff; }
+.schedule-item.passed { opacity:.45; }
+#setup-schedule-list .schedule-item { background:var(--card-bg); margin-bottom:6px; }
+#setup-schedule-list .schedule-item.active { background:rgba(108,92,231,.25); }
+.schedule-item-left { display:flex; align-items:center; gap:12px; flex:1; overflow:hidden; }
+.item-subject { font-size:14px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-height:18px; }
+.item-subject.empty { color:var(--text-muted); font-style:italic; font-size:13px; }
+.item-time { font-size:12px; color:var(--text-muted); flex-shrink:0; margin-left:8px; }
+
+.page-title { font-size:22px; font-weight:700; margin-bottom:16px; }
+.days-tabs { display:flex; gap:8px; margin-bottom:16px; }
+.day-tab { flex:1; padding:10px 0; text-align:center; background:var(--card-bg); border-radius:12px; font-size:13px; font-weight:600; border:none; color:var(--text-muted); cursor:pointer; position:relative; }
+.day-tab.active { background:var(--accent-grad); color:#fff; }
+.day-tab.today::after { content:''; position:absolute; top:4px; right:6px; width:6px; height:6px; border-radius:50%; background:#27ae60; box-shadow:0 0 6px rgba(39,174,96,.9); }
+.day-tab.active.today::after { background:#fff; box-shadow:0 0 6px rgba(255,255,255,.9); }
+
+.setup-card { background:var(--card-bg); border-radius:var(--border-radius); padding:16px; margin-bottom:14px; }
+.setup-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid rgba(255,255,255,.05); font-size:14px; }
+.setup-row:last-child { border-bottom:none; }
+.stepper { display:flex; align-items:center; gap:12px; }
+.stepper button { width:28px; height:28px; border-radius:8px; border:none; background:rgba(255,255,255,.08); color:var(--text-main); font-size:16px; cursor:pointer; }
+.stepper span { font-weight:600; min-width:20px; text-align:center; }
+.setup-note { font-size:11px; color:var(--text-muted); margin-top:10px; }
+.setup-actions { display:flex; gap:10px; margin-top:14px; }
+.btn-primary { flex:1; padding:14px; border-radius:14px; border:none; background:var(--accent-grad); color:#fff; font-weight:600; font-size:13px; cursor:pointer; }
+.btn-secondary { flex:1; padding:14px; border-radius:14px; border:none; background:var(--card-bg); color:var(--text-main); font-weight:600; font-size:13px; cursor:pointer; }
+
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; z-index:100; padding:20px; }
+.modal-overlay.show { display:flex; }
+.modal-box { background:var(--card-bg); border-radius:20px; padding:20px; width:100%; max-width:340px; box-shadow:0 10px 30px rgba(0,0,0,.5); }
+.modal-box h3 { font-size:16px; margin-bottom:12px; }
+.modal-input { width:100%; padding:12px 14px; border-radius:12px; border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.05); color:var(--text-main); font-size:14px; margin-bottom:14px; outline:none; }
+.modal-input:focus { border-color:var(--accent); }
+.modal-actions { display:flex; gap:10px; }
+
+.subject-picker-title { font-size:13px; color:var(--text-muted); margin:12px 0 8px 4px; }
+.subject-chip-list { display:flex; flex-wrap:wrap; gap:8px; }
+.subject-chip { padding:10px 14px; border-radius:14px; background:rgba(255,255,255,.06); color:var(--text-main); font-size:13px; border:1px solid rgba(255,255,255,.08); cursor:pointer; }
+.subject-chip.chosen { background:var(--accent-grad); color:#fff; border-color:transparent; }
+.order-preview { margin-top:12px; font-size:13px; color:var(--text-muted); line-height:1.6; }
+.order-preview b { color:var(--text-main); }
+
+.break-row { display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid rgba(255,255,255,.05); gap:10px; }
+.break-row:last-child { border-bottom:none; }
+.break-left { display:flex; align-items:center; gap:10px; flex:1; }
+.break-dot { width:22px; height:22px; border-radius:50%; border:2px solid rgba(255,255,255,.25); background:transparent; cursor:pointer; flex-shrink:0; transition:all .2s; position:relative; }
+.break-dot.active { border-color:#ff5a8a; background:#ff5a8a; box-shadow:0 0 10px rgba(255,90,138,.8),0 0 18px rgba(255,90,138,.4); }
+.break-dot.active::after { content:''; position:absolute; inset:4px; border-radius:50%; background:rgba(255,255,255,.35); }
+.break-name { font-size:13px; color:var(--text-main); display:flex; flex-direction:column; gap:2px; }
+.break-label-small { font-size:10px; color:#ff8aad; font-weight:600; letter-spacing:.3px; }
+.break-controls { display:flex; align-items:center; gap:8px; }
+.break-controls button { width:26px; height:26px; border-radius:8px; border:none; background:rgba(255,255,255,.08); color:var(--text-main); font-size:15px; cursor:pointer; }
+.break-controls span { min-width:34px; text-align:center; font-size:13px; font-weight:600; }
+
+.theme-toggle { display:flex; background:var(--card-bg); padding:4px; border-radius:14px; margin-bottom:16px; }
+.theme-btn { flex:1; padding:10px; border:none; background:transparent; color:var(--text-muted); font-weight:600; border-radius:10px; cursor:pointer; }
+.theme-btn.active { background:var(--accent-grad); color:#fff; }
+.accent-picker { display:flex; gap:12px; margin-top:10px; margin-bottom:18px; }
+.accent-circle { width:34px; height:34px; border-radius:50%; cursor:pointer; border:2px solid transparent; }
+.accent-circle.selected { border-color:#fff; transform:scale(1.1); }
+.chips-group { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; margin-bottom:18px; }
+.chip { padding:8px 14px; border-radius:12px; background:var(--card-bg); color:var(--text-muted); font-size:13px; cursor:pointer; border:none; }
+.chip.active { background:var(--accent-grad); color:#fff; }
+
+.ai-hero { background:linear-gradient(135deg,#3a2b8c 0%,#5b3fd6 45%,#2a5fd6 100%); border-radius:var(--border-radius); padding:20px; color:#fff; position:relative; overflow:hidden; margin-bottom:14px; display:flex; align-items:center; gap:14px; }
+.ai-hero::after { content:''; position:absolute; right:-40px; top:-40px; width:180px; height:180px; background:radial-gradient(circle,rgba(255,255,255,.25) 0%,transparent 70%); border-radius:50%; }
+.ai-hero-icon { width:64px; height:64px; border-radius:20px; background:rgba(255,255,255,.14); display:flex; align-items:center; justify-content:center; font-size:34px; box-shadow:inset 0 0 20px rgba(255,255,255,.15),0 0 22px rgba(140,120,255,.45); flex-shrink:0; }
+.ai-hero-text h2 { font-size:19px; font-weight:800; margin-bottom:4px; }
+.ai-hero-text p { font-size:12px; opacity:.85; line-height:1.4; }
+
+.ai-suggestion { display:flex; align-items:center; gap:10px; padding:12px 14px; background:rgba(255,255,255,.05); border-radius:14px; font-size:13px; cursor:pointer; margin-bottom:8px; border:1px solid rgba(255,255,255,.06); }
+.ai-suggestion:active { background:rgba(255,255,255,.1); }
+.ai-suggestion .ai-spark { width:26px; height:26px; border-radius:50%; background:var(--accent-grad); display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
+
+.ai-modes { display:flex; gap:8px; margin-bottom:10px; }
+.ai-mode-btn { flex:1; padding:10px 8px; border-radius:14px; border:1px solid rgba(255,255,255,.08); background:rgba(255,255,255,.05); color:var(--text-main); font-size:12px; font-weight:700; cursor:pointer; text-align:center; display:flex; flex-direction:column; align-items:center; gap:3px; }
+.ai-mode-btn .ai-mode-emoji { font-size:18px; }
+.ai-mode-btn.active { background:var(--accent-grad); color:#fff; border-color:transparent; box-shadow:0 4px 14px rgba(108,92,231,.35); }
+
+.chat-container { background:var(--card-bg); border-radius:var(--border-radius); padding:12px; margin-bottom:100px; min-height:240px; display:flex; flex-direction:column; gap:10px; }
+.chat-message { max-width:85%; padding:10px 14px; border-radius:16px; font-size:13px; line-height:1.45; word-wrap:break-word; }
+.chat-message.user { align-self:flex-end; background:var(--accent-grad); color:#fff; border-bottom-right-radius:4px; }
+.chat-message.bot { align-self:flex-start; background:rgba(255,255,255,.07); color:var(--text-main); border-bottom-left-radius:4px; border:1px solid rgba(255,255,255,.06); }
+.chat-message .bot-name { font-size:10px; color:var(--accent); font-weight:700; display:block; margin-bottom:4px; }
+.chat-input-bar { position:fixed; bottom:70px; left:50%; transform:translateX(-50%); width:100%; max-width:420px; padding:10px 16px; background:var(--bg-color); display:flex; gap:8px; z-index:15; }
+.chat-input-bar input { flex:1; padding:12px 14px; border-radius:14px; border:1px solid rgba(255,255,255,.12); background:var(--card-bg); color:var(--text-main); font-size:13px; outline:none; }
+.chat-input-bar input:focus { border-color:var(--accent); }
+.chat-input-bar button { padding:12px 16px; border-radius:14px; border:none; background:var(--accent-grad); color:#fff; font-weight:600; font-size:13px; cursor:pointer; flex-shrink:0; }
+
+.games-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+.game-tile { background:var(--card-bg); border-radius:18px; padding:14px 10px; text-align:center; cursor:pointer; border:1px solid rgba(255,255,255,.06); transition:transform .15s; position:relative; overflow:hidden; }
+.game-tile::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(108,92,231,.18),rgba(74,144,226,.08)); opacity:0; transition:opacity .2s; }
+.game-tile:active { transform:scale(.97); }
+.game-tile:hover::before { opacity:1; }
+.game-tile-icon { font-size:28px; margin-bottom:6px; display:block; filter:drop-shadow(0 4px 10px rgba(108,92,231,.35)); }
+.game-tile-title { font-size:13px; font-weight:800; margin-bottom:2px; position:relative; }
+.game-tile-desc { font-size:10px; color:var(--text-muted); position:relative; }
+.game-screen { display:none; }
+.game-screen.active { display:block; }
+.game-topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.game-topbar h3 { font-size:16px; font-weight:800; }
+.btn-back { padding:7px 12px; border-radius:11px; border:1px solid rgba(255,255,255,.06); background:var(--card-bg); color:var(--text-main); font-size:11px; font-weight:600; cursor:pointer; }
+.game-panel { background:var(--card-bg); border-radius:18px; padding:12px; border:1px solid rgba(255,255,255,.05); }
+.game-status { text-align:center; font-size:12px; color:var(--text-muted); margin-bottom:8px; min-height:16px; }
+.game-scoreline { display:flex; justify-content:center; gap:14px; font-size:12px; color:var(--text-muted); margin-bottom:8px; }
+.game-scoreline b { color:var(--text-main); }
+
+.ttt-board { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin:8px auto; max-width:220px; }
+.ttt-cell { aspect-ratio:1; background:rgba(255,255,255,.05); border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:30px; font-weight:800; cursor:pointer; border:1px solid rgba(255,255,255,.07); color:var(--text-main); transition:background .15s; }
+.ttt-cell:active { background:rgba(108,92,231,.25); }
+.ttt-cell.win { background:rgba(108,92,231,.45); border-color:var(--accent); box-shadow:0 0 14px rgba(108,92,231,.5); }
+
+.snake-wrap { display:flex; flex-direction:column; align-items:center; gap:10px; position:relative; }
+.snake-canvas { border-radius:16px; background:#0a0a12; border:1px solid rgba(255,255,255,.08); touch-action:none; box-shadow:inset 0 0 30px rgba(108,92,231,.15), 0 0 20px rgba(108,92,231,.15); }
+.snake-hud { display:flex; justify-content:space-between; width:260px; font-size:12px; color:var(--text-muted); }
+.snake-hud b { color:var(--text-main); font-size:14px; }
+.snake-controls { display:grid; grid-template-columns:repeat(3,46px); gap:6px; justify-content:center; }
+.snake-btn { width:46px; height:46px; border-radius:13px; border:1px solid rgba(255,255,255,.07); background:rgba(255,255,255,.05); color:var(--text-main); font-size:17px; cursor:pointer; transition:background .15s; }
+.snake-btn:active { background:var(--accent); }
+.snake-restart-btn { width: 100%; max-width: 220px; margin-top: 4px; padding: 12px 16px; border-radius: 14px; border: none; background: var(--accent-grad); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 4px 14px rgba(108,92,231,.35); display: flex; align-items: center; justify-content: center; gap: 6px; }
+.snake-restart-btn:active { transform: scale(.97); }
+
+.g2048-board { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; background:rgba(255,255,255,.03); padding:8px; border-radius:14px; margin:8px auto; max-width:250px; }
+.g2048-cell { aspect-ratio:1; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:800; background:rgba(255,255,255,.05); color:var(--text-main); }
+.g2048-cell.v2 { background:#eee4da; color:#776e65; }
+.g2048-cell.v4 { background:#ede0c8; color:#776e65; }
+.g2048-cell.v8 { background:#f2b179; color:#fff; }
+.g2048-cell.v16 { background:#f59563; color:#fff; }
+.g2048-cell.v32 { background:#f67c5f; color:#fff; }
+.g2048-cell.v64 { background:#f65e3b; color:#fff; }
+.g2048-cell.v128 { background:#edcf72; color:#fff; font-size:13px; }
+.g2048-cell.v256 { background:#edcc61; color:#fff; font-size:13px; }
+.g2048-cell.v512 { background:#edc850; color:#fff; font-size:13px; }
+.g2048-cell.v1024 { background:#edc53f; color:#fff; font-size:11px; }
+.g2048-cell.v2048 { background:#edc22e; color:#fff; font-size:11px; }
+
+.guess-box { background:var(--card-bg); border-radius:18px; padding:14px; text-align:center; border:1px solid rgba(255,255,255,.05); }
+.guess-input { width:100%; padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.05); color:var(--text-main); font-size:16px; text-align:center; margin:10px 0; outline:none; }
+.guess-input:focus { border-color:var(--accent); }
+.guess-hint { font-size:13px; color:var(--accent); min-height:18px; margin-bottom:8px; }
+
+.mines-grid { display:grid; gap:3px; margin:8px auto; max-width:260px; }
+.mines-cell { aspect-ratio:1; border-radius:6px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.06); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; cursor:pointer; user-select:none; color:var(--text-main); }
+.mines-cell:active { background:rgba(108,92,231,.25); }
+.mines-cell.revealed { background:rgba(255,255,255,.03); cursor:default; }
+.mines-cell.flag { background:rgba(255,90,138,.25); }
+.mines-cell.mine { background:rgba(235,87,87,.4); }
+.mines-cell.n1 { color:#4a90e2; } .mines-cell.n2 { color:#27ae60; } .mines-cell.n3 { color:#eb5757; }
+.mines-cell.n4 { color:#8e44ad; } .mines-cell.n5 { color:#e67e22; } .mines-cell.n6 { color:#16a085; }
+
+.fifteen-board { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:8px auto; max-width:250px; background:rgba(255,255,255,.04); padding:8px; border-radius:14px; }
+.fifteen-cell { aspect-ratio:1; border-radius:10px; background:var(--accent-grad); color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:800; cursor:pointer; transition:transform .1s; }
+.fifteen-cell.empty { background:rgba(255,255,255,.04); cursor:default; }
+.fifteen-cell:active { transform:scale(.95); }
+
+.hang-word { font-size:26px; font-weight:800; letter-spacing:3px; text-align:center; margin:10px 0; min-height:34px; }
+.hang-word .found { color:var(--accent); }
+.hang-letters { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:10px 0; }
+.hang-letter { width:36px; height:36px; border-radius:10px; border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.05); color:var(--text-main); font-size:15px; font-weight:800; cursor:pointer; }
+.hang-letter.used { opacity:.3; cursor:default; }
+.hang-letter.wrong { background:rgba(235,87,87,.25); }
+.hang-letter.right { background:rgba(39,174,96,.3); }
+
+.memory-board { display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin:8px auto; max-width:250px; }
+.memory-cell { aspect-ratio:1; border-radius:12px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.06); display:flex; align-items:center; justify-content:center; font-size:26px; cursor:pointer; transition:all .2s; }
+.memory-cell.open { background:var(--accent-grad); }
+.memory-cell.matched { background:rgba(39,174,96,.3); cursor:default; }
+
+.bottom-nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:420px; background:var(--card-bg); display:flex; justify-content:space-around; padding:10px 4px 18px; border-top:1px solid rgba(255,255,255,.05); z-index:10; }
+.nav-item { display:flex; flex-direction:column; align-items:center; gap:4px; background:none; border:none; color:var(--text-muted); font-size:9px; cursor:pointer; flex:1; padding:4px 0; }
+.nav-item.active { color:var(--accent); }
+.nav-icon { width:22px; height:22px; display:flex; align-items:center; justify-content:center; }
+.nav-icon svg { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+
+/* ===== НОВЫЙ РАЗДЕЛ "ВИДЖЕТ" ===== */
+.widget-preview {
+  background: linear-gradient(135deg, #6c5ce7, #4a90e2);
+  border-radius: 18px; padding: 14px; color: #fff;
+  margin-bottom: 12px; min-height: 120px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.widget-preview.light { background: #ffffff; color: #1e1e2f; border: 1px solid rgba(0,0,0,.08); }
+.widget-preview.small { max-width: 160px; margin-left: auto; margin-right: auto; min-height: 100px; }
+.widget-preview.large { min-height: 160px; }
+.widget-preview-badge { font-size: 9px; font-weight: 700; opacity: .85; }
+.widget-preview-title { font-size: 16px; font-weight: 800; line-height: 1.15; }
+.widget-preview-timer { font-size: 26px; font-weight: 300; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+.widget-preview-row { display: flex; justify-content: space-between; align-items: center; font-size: 10px; opacity: .8; }
+
+.widget-options-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;
+}
+.widget-option {
+  padding: 12px 10px; border-radius: 14px; border: 1px solid rgba(255,255,255,.08);
+  background: rgba(255,255,255,.05); color: var(--text-main);
+  font-size: 12px; font-weight: 700; cursor: pointer; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.widget-option.active { background: var(--accent-grad); color: #fff; border-color: transparent; box-shadow: 0 4px 14px rgba(108,92,231,.3); }
+.widget-option-emoji { font-size: 18px; }
+
+.widget-export-box {
+  width: 100%; height: 110px; padding: 10px; border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.05);
+  color: var(--text-main); font-size: 10px; font-family: monospace;
+  outline: none; resize: none; margin-bottom: 10px;
+}
+</style>
+</head>
+<body>
+<div class="app-container">
+
+  <div id="screen-home" class="screen active">
+    <div class="header">
+      <div class="avatar-neon">
+        <div class="matrix">
+          <div class="oval"></div><div class="oval"></div><div class="oval"></div><div class="oval"></div><div class="dot"></div>
+          <div class="oval"></div><div class="dot"></div><div class="dot"></div><div class="oval"></div><div class="dot"></div>
+          <div class="oval"></div><div class="dot"></div><div class="dot"></div><div class="oval"></div><div class="dot"></div>
+          <div class="oval"></div><div class="dot"></div><div class="dot"></div><div class="oval"></div><div class="dot"></div>
+          <div class="oval"></div><div class="oval"></div><div class="oval"></div><div class="oval"></div><div class="empty"></div>
+        </div>
+        <div class="big-oval"></div>
+      </div>
+      <div class="header-title">
+        <h1>ЮПИТЕР</h1>
+        <p id="current-date">Ср, 15 декабря</p>
+      </div>
+    </div>
+
+    <div class="hero-card" id="hero-card">
+      <div class="badge" id="current-lesson-num">Урок 1</div>
+      <div class="hero-subject empty" id="current-subject"></div>
+      <div class="hero-timer" id="timer-display">00:00:00</div>
+      <div class="hero-subtext" id="hero-subtext">до начала урока</div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+
+    <div class="card next-lesson-card">
+      <div class="next-left">
+        <div class="circle-num" id="next-num">1</div>
+        <div class="next-info"><span id="next-label">Следующий урок</span><strong id="next-subject">—</strong></div>
+      </div>
+      <div class="next-time" id="next-time">08:25 – 09:15</div>
+    </div>
+
+    <div class="schedule-capsule">
+      <div class="capsule-title" id="home-schedule-title">Расписание на сегодня</div>
+      <div class="schedule-list" id="home-schedule-list"></div>
+    </div>
+  </div>
+
+  <div id="screen-schedule" class="screen">
+    <div class="page-title">Расписание</div>
+    <div class="days-tabs" id="days-tabs">
+      <button class="day-tab" data-day="0" onclick="selectDay(0)">Пн</button>
+      <button class="day-tab" data-day="1" onclick="selectDay(1)">Вт</button>
+      <button class="day-tab" data-day="2" onclick="selectDay(2)">Ср</button>
+      <button class="day-tab" data-day="3" onclick="selectDay(3)">Чт</button>
+      <button class="day-tab" data-day="4" onclick="selectDay(4)">Пт</button>
+    </div>
+    <div class="setup-card">
+      <div class="setup-row"><span>Количество уроков</span>
+        <div class="stepper"><button onclick="changeSetting('count',-1)">−</button><span id="val-count">7</span><button onclick="changeSetting('count',1)">+</button></div>
+      </div>
+      <div class="setup-row"><span>Длительность урока, мин</span>
+        <div class="stepper"><button onclick="changeSetting('duration',-5)">−</button><span id="val-duration">45</span><button onclick="changeSetting('duration',5)">+</button></div>
+      </div>
+      <div class="setup-row"><span>Начало первого урока</span><strong id="val-start">08:25</strong></div>
+      <div class="setup-note" id="end-time-note">Время уроков считается автоматически. Уроки закончатся в 15:05</div>
+    </div>
+    <div class="schedule-list" id="setup-schedule-list" style="margin-bottom:14px;"></div>
+    <div class="setup-actions">
+      <button class="btn-primary" onclick="copyToAllDays()">Скопировать на все дни</button>
+      <button class="btn-secondary" onclick="clearDay()">Очистить день</button>
+    </div>
+  </div>
+
+  <div id="screen-ai" class="screen">
+    <div class="page-title">ИИ-помощник</div>
+    <div class="ai-hero">
+      <div class="ai-hero-icon">✨</div>
+      <div class="ai-hero-text"><h2 id="ai-hero-title">ЮПИТЕР ИИ · Алиса</h2><p id="ai-hero-subtitle">Быстрая помощница: расписание, перемены, столовая</p></div>
+    </div>
+    <div class="ai-modes" id="ai-modes">
+      <button class="ai-mode-btn active" data-mode="normal" onclick="setAIMode('normal')"><span class="ai-mode-emoji">💬</span><span>Обычный</span></button>
+      <button class="ai-mode-btn" data-mode="cheat" onclick="setAIMode('cheat')"><span class="ai-mode-emoji">✏️</span><span>Списать</span></button>
+      <button class="ai-mode-btn" data-mode="explain" onclick="setAIMode('explain')"><span class="ai-mode-emoji">🎓</span><span>Объяснить</span></button>
+    </div>
+    <div class="card">
+      <div style="font-size:15px;font-weight:700;margin-bottom:10px;">Быстрые вопросы</div>
+      <div class="ai-suggestion" onclick="askQuick('Когда начинается следующий урок?')"><div class="ai-spark">✨</div><div>Когда начинается следующий урок?</div></div>
+      <div class="ai-suggestion" onclick="askQuick('Сколько минут до конца текущего урока?')"><div class="ai-spark">✨</div><div>Сколько минут до конца текущего урока?</div></div>
+      <div class="ai-suggestion" onclick="askQuick('Составь план на сегодня по моим предметам')"><div class="ai-spark">✨</div><div>Составь план на сегодня</div></div>
+      <div class="ai-suggestion" onclick="askQuick('Когда столовая?')"><div class="ai-spark">✨</div><div>Когда столовая?</div></div>
+    </div>
+    <div style="font-size:15px;font-weight:700;margin-bottom:8px;padding-left:4px;">Чат</div>
+    <div class="chat-container" id="chat-container"></div>
+  </div>
+
+  <div id="screen-games" class="screen">
+    <div class="page-title" id="games-title">Игры</div>
+    <div id="games-menu">
+      <div class="games-grid">
+        <div class="game-tile" onclick="openGame('ttt')"><span class="game-tile-icon">⭕❌</span><div class="game-tile-title">Крестики-нолики</div><div class="game-tile-desc">2 игрока / ИИ</div></div>
+        <div class="game-tile" onclick="openGame('snake')"><span class="game-tile-icon">🐍</span><div class="game-tile-title">Змейка</div><div class="game-tile-desc">Улучшенная</div></div>
+        <div class="game-tile" onclick="openGame('g2048')"><span class="game-tile-icon">🔢</span><div class="game-tile-title">2048</div><div class="game-tile-desc">1 игрок</div></div>
+        <div class="game-tile" onclick="openGame('guess')"><span class="game-tile-icon">🎯</span><div class="game-tile-title">Угадай число</div><div class="game-tile-desc">1–100</div></div>
+        <div class="game-tile" onclick="openGame('mines')"><span class="game-tile-icon">💣</span><div class="game-tile-title">Сапёр</div><div class="game-tile-desc">Минное поле</div></div>
+        <div class="game-tile" onclick="openGame('fifteen')"><span class="game-tile-icon">🧩</span><div class="game-tile-title">Пятнашки</div><div class="game-tile-desc">1–15</div></div>
+        <div class="game-tile" onclick="openGame('hang')"><span class="game-tile-icon">🅰️</span><div class="game-tile-title">Виселица</div><div class="game-tile-desc">Угадай слово</div></div>
+        <div class="game-tile" onclick="openGame('memory')"><span class="game-tile-icon">🃏</span><div class="game-tile-title">Память</div><div class="game-tile-desc">Пары</div></div>
+      </div>
+    </div>
+
+    <div id="game-ttt" class="game-screen">
+      <div class="game-topbar"><h3>Крестики-нолики</h3><button class="btn-back" onclick="closeGame()">← Назад</button></div>
+      <div class="game-panel">
+        <div style="display:flex;gap:6px;margin-bottom:8px;justify-content:center;">
+          <button class="subject-chip" id="ttt-mode-pvp" onclick="tttSetMode('pvp')">2 игрока</button>
+          <button class="subject-chip" id="ttt-mode-ai" onclick="tttSetMode('ai')">Против ИИ</button>
+        </div>
+        <div class="ttt-board" id="ttt-board"></div>
+        <div class="game-status" id="ttt-status"></div>
+        <button class="btn-primary" onclick="tttReset()">Новая игра</button>
+      </div>
+    </div>
+
+    <div id="game-snake" class="game-screen">
+      <div class="game-topbar"><h3>Змейка</h3><button class="btn-back" onclick="closeGame()">← Назад</button></div>
+      <div class="game-panel">
+        <div class="snake-wrap">
+          <div class="snake-hud"><span>Счёт: <b id="snake-score">0</b></span><span>Рекорд: <b id="snake-best">0</b></span></div>
+          <canvas id="snake-canvas" class="snake-canvas" width="260" height="260"></canvas>
+          <div class="snake-controls">
+            <div></div><button class="snake-btn" onclick="snakeDir('up')">↑</button><div></div>
+            <button class="snake-btn" onclick="snakeDir('left')">←</button>
+            <div></div>
+            <button class="snake-btn" onclick="snakeDir('right')">→</button>
+            <div></div><button class="snake-btn" onclick="snakeDir('down')">↓</button><div></div>
+          </div>
+          <button class="snake-restart-btn" onclick="snakeRestart()">⟳ Заново</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="game-g2048" class="game-screen">
+      <div class="game-topbar"><h3>2048</h3><button class="btn-back" onclick="closeGame()">← Назад</button></div>
+      <div class="game-panel">
+        <div class="game-scoreline">Счёт: <b id="g2048-score">0</b></div>
+        <div class="g2048-board" id="g2048-board"></div>
+        <div style="display:flex;gap:6px;margin-top:8px;"><button class="btn-primary" onclick="g2048Restart()">Новая игра</button></div>
+        <div class="snake-controls" style="margin-top:10px;">
+          <div></div><button class="snake-btn" onclick="g2048Move('up')">↑</button><div></div>
+          <button class="snake-btn" onclick="g2048Move('left')">←</button><div></div><button class="snake-btn" onclick="g2048Move('right')">→</button>
+          <div></div><button class="snake-btn" onclick="g2048Move('down')">↓</button><div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="game-guess" class="game-screen">
+      <div class="game-topbar"><h3>Угадай число</h3><button class="btn-back" onclick="closeGame()">← Назад</button></div>
+      <div class="guess-box">
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">Я загадал число от 1 до 100. Угадай!</div>
+        <input type="number" class="guess-input" id="guess-input" min="1" max="100" placeholder="Введите число">
+        <div class="guess-hint" id="guess-hint"></div>
+        <button class="btn-primary" onclick="guessCheck()">Проверить</button>
+        <button class="btn-secondary" style="margin-top:6px;" onclick="guessReset()">Новая игра</button>
+      </div>
+    </div>
+
+    <div id="game-mines" class="game-screen">
+      <div class="game-topbar"><h3>Сапёр</h3><button class="btn-back" onclick="closeGame()">← Назад</button></div>
+      <div class="game-panel">
+        <div class="game-status" id="mines-status">Нажмите на клетку</div>
+        <div class="mines-grid" id="mines-grid" style="grid-template-columns:repeat(8,1fr);"></div>
+        <div style="display:flex;gap:6px;margin-top:8px;justify-content:center;"><button class="btn-secondary" onclick="minesRestart()">Новая игра</button></div>
+      </div>
+    </div>
+
+    <div id="game-fifteen" class="game-screen">
+      <div class="game-topbar"><h3>Пятнашки</h3><button class="btn-back" onclick="closeGame()">← Назад</button></div>
+      <div class="game-panel">
+        <div class="game-status" id="fifteen-status">Собери числа по порядку</div>
+        <div class="fifteen-board" id="fifteen-board"></div>
+        <button class="btn-primary" onclick="fifteenRestart()">Перемешать</button>
+      </div>
+    </div>
+
+    <div id="game-hang" class="game-screen">
+      <div class="game-topbar"><h3>Виселица</h3><button class="btn-back" onclick="closeGame()">← Назад</button></div>
+      <div class="game-panel">
+        <div class="game-status" id="hang-status">Угадай слово</div>
+        <div class="hang-word" id="hang-word"></div>
+        <div class="hang-letters" id="hang-letters"></div>
+        <button class="btn-primary" onclick="hangRestart()">Новое слово</button>
+      </div>
+    </div>
+
+    <div id="game-memory" class="game-screen">
+      <div class="game-topbar"><h3>Память</h3><button class="btn-back" onclick="closeGame()">← Назад</button></div>
+      <div class="game-panel">
+        <div class="game-scoreline">Ходы: <b id="memory-moves">0</b></div>
+        <div class="game-status" id="memory-status">Найди все пары</div>
+        <div class="memory-board" id="memory-board"></div>
+        <button class="btn-primary" onclick="memoryRestart()">Новая игра</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-themes" class="screen">
+    <div class="page-title">Темы</div>
+    <div class="theme-toggle">
+      <button class="theme-btn active" id="btn-dark" onclick="setTheme('dark')">Тёмный</button>
+      <button class="theme-btn" id="btn-light" onclick="setTheme('light')">Светлый</button>
+    </div>
+    <div class="hero-card" style="padding:16px;">
+      <div class="badge">Урок 3</div>
+      <div class="hero-subject" style="font-size:18px;">Математика</div>
+      <div class="hero-timer" style="font-size:32px;margin-bottom:0;">12:34</div>
+    </div>
+    <div style="font-size:14px;color:var(--text-main);font-weight:600;margin-bottom:8px;">Акцент</div>
+    <div class="accent-picker">
+      <div class="accent-circle selected" style="background:#6c5ce7;" onclick="setAccent('#6c5ce7','linear-gradient(135deg,#6c5ce7,#4a90e2)',this)"></div>
+      <div class="accent-circle" style="background:#4a90e2;" onclick="setAccent('#4a90e2','linear-gradient(135deg,#4a90e2,#56ccf2)',this)"></div>
+      <div class="accent-circle" style="background:#eb5757;" onclick="setAccent('#eb5757','linear-gradient(135deg,#eb5757,#f2994a)',this)"></div>
+      <div class="accent-circle" style="background:#27ae60;" onclick="setAccent('#27ae60','linear-gradient(135deg,#27ae60,#6fcf97)',this)"></div>
+      <div class="accent-circle" style="background:#f2994a;" onclick="setAccent('#f2994a','linear-gradient(135deg,#f2994a,#f2c94c)',this)"></div>
+    </div>
+    <div style="font-size:14px;color:var(--text-main);font-weight:600;margin-bottom:8px;">Шрифт</div>
+    <div class="chips-group">
+      <button class="chip active" onclick="setFont('',this)">Обычный</button>
+      <button class="chip" onclick="setFont('font-serif',this)">Серифный</button>
+      <button class="chip" onclick="setFont('font-mono',this)">Моно</button>
+      <button class="chip" onclick="setFont('font-hand',this)">Рукописный</button>
+    </div>
+    <div style="font-size:14px;color:var(--text-main);font-weight:600;margin-bottom:8px;">Форма карточек</div>
+    <div class="chips-group">
+      <button class="chip active" onclick="setShape(20,this)">Классика</button>
+      <button class="chip" onclick="setShape(30,this)">Круглые</button>
+      <button class="chip" onclick="setShape(50,this)">Капсулы</button>
+      <button class="chip" onclick="setShape(8,this)">Квадрат</button>
+    </div>
+  </div>
+
+  <div id="screen-settings" class="screen">
+    <div class="page-title">Настройки</div>
+
+    <div class="card">
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px;">Порядок предметов (замены)</div>
+      <div style="font-size:12px;color:var(--text-muted);line-height:1.5;">Здесь только предметы, которые есть у вас сегодня (в выбранном дне) в расписании.</div>
+      <div class="subject-picker-title" id="subject-picker-title">Предметы на сегодня (Ср):</div>
+      <div class="subject-chip-list" id="subject-chip-list"></div>
+      <div class="order-preview" id="order-preview"></div>
+      <div class="setup-actions" style="margin-top:14px;"><button class="btn-secondary" onclick="resetOrder()">Сбросить порядок</button></div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px;">Перемены</div>
+      <div style="font-size:12px;color:var(--text-muted);line-height:1.5;margin-bottom:10px;">Нажмите на кружочек возле перемены — она станет «Столовая» (загорится).</div>
+      <div id="breaks-list"></div>
+      <div class="setup-actions" style="margin-top:12px;"><button class="btn-secondary" onclick="resetBreaks()">Сбросить перемены</button></div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px;">ИИ-помощник</div>
+      <div style="font-size:12px;color:var(--text-muted);line-height:1.5;margin-bottom:10px;">Выберите, какой ИИ будет отвечать на вкладке «ИИ-помощник».</div>
+      <div class="subject-chip-list" id="ai-provider-list"></div>
+    </div>
+
+    <!-- ===== НОВЫЙ РАЗДЕЛ: ВИДЖЕТ ===== -->
+    <div class="card">
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px;">Виджет на экран «Домой»</div>
+      <div style="font-size:12px;color:var(--text-muted);line-height:1.5;margin-bottom:10px;">
+        Настрой внешний вид виджета для Scriptable (iOS). После выбора нажми «Скопировать конфиг» и вставь его в скрипт Scriptable.
+      </div>
+
+      <div class="widget-preview" id="widget-preview">
+        <div class="widget-preview-badge" id="wprev-badge">УРОК 3</div>
+        <div class="widget-preview-title" id="wprev-title">Алгебра</div>
+        <div class="widget-preview-timer" id="wprev-timer">00:23:15</div>
+        <div class="widget-preview-row">
+          <span id="wprev-next">Следующий: География</span>
+          <span id="wprev-time">11:30 – 12:15</span>
+        </div>
+      </div>
+
+      <div class="subject-picker-title">Размер виджета</div>
+      <div class="widget-options-grid">
+        <div class="widget-option" data-wsize="small" onclick="setWidgetOpt('size','small')"><span class="widget-option-emoji">▪️</span><span>Маленький</span></div>
+        <div class="widget-option active" data-wsize="medium" onclick="setWidgetOpt('size','medium')"><span class="widget-option-emoji">◼️</span><span>Средний</span></div>
+        <div class="widget-option" data-wsize="large" onclick="setWidgetOpt('size','large')"><span class="widget-option-emoji">⬛</span><span>Большой</span></div>
+        <div class="widget-option" data-wsize="auto" onclick="setWidgetOpt('size','auto')"><span class="widget-option-emoji">🔄</span><span>Авто</span></div>
+      </div>
+
+      <div class="subject-picker-title">Тема виджета</div>
+      <div class="widget-options-grid">
+        <div class="widget-option active" data-wtheme="dark" onclick="setWidgetOpt('theme','dark')"><span class="widget-option-emoji">🌙</span><span>Тёмная</span></div>
+        <div class="widget-option" data-wtheme="light" onclick="setWidgetOpt('theme','light')"><span class="widget-option-emoji">☀️</span><span>Светлая</span></div>
+      </div>
+
+      <div class="subject-picker-title">Цвет акцента</div>
+      <div class="accent-picker" id="widget-accent-picker">
+        <div class="accent-circle selected" style="background:#6c5ce7;" onclick="setWidgetAccent('#6c5ce7','linear-gradient(135deg,#6c5ce7,#4a90e2)',this)"></div>
+        <div class="accent-circle" style="background:#4a90e2;" onclick="setWidgetAccent('#4a90e2','linear-gradient(135deg,#4a90e2,#56ccf2)',this)"></div>
+        <div class="accent-circle" style="background:#eb5757;" onclick="setWidgetAccent('#eb5757','linear-gradient(135deg,#eb5757,#f2994a)',this)"></div>
+        <div class="accent-circle" style="background:#27ae60;" onclick="setWidgetAccent('#27ae60','linear-gradient(135deg,#27ae60,#6fcf97)',this)"></div>
+        <div class="accent-circle" style="background:#f2994a;" onclick="setWidgetAccent('#f2994a','linear-gradient(135deg,#f2994a,#f2c94c)',this)"></div>
+      </div>
+
+      <div class="subject-picker-title">Форма (радиус)</div>
+      <div class="chips-group" id="widget-shape-group">
+        <button class="chip active" onclick="setWidgetShape(20,this)">Классика</button>
+        <button class="chip" onclick="setWidgetShape(30,this)">Круглые</button>
+        <button class="chip" onclick="setWidgetShape(50,this)">Капсулы</button>
+        <button class="chip" onclick="setWidgetShape(8,this)">Квадрат</button>
+      </div>
+
+      <div class="setup-row" style="border-bottom:none;padding-top:0;">
+        <span>Показывать расписание внизу</span>
+        <div class="stepper">
+          <button id="widget-schedule-toggle" onclick="toggleWidgetSchedule()">Вкл</button>
+        </div>
+      </div>
+
+      <div class="subject-picker-title">Экспорт конфига для Scriptable</div>
+      <textarea class="widget-export-box" id="widget-export" readonly></textarea>
+      <div class="setup-actions">
+        <button class="btn-primary" onclick="copyWidgetConfig()">Скопировать конфиг</button>
+        <button class="btn-secondary" onclick="refreshWidgetExport()">Обновить</button>
+      </div>
+      <div style="font-size:11px;color:var(--text-muted);line-height:1.5;margin-top:10px;">
+        Как применить: открой Scriptable → скрипт виджета → найди строку <code>let CONFIG = {</code> — замени весь блок на скопированный JSON. Или запусти отдельный скрипт-импортёр (он сохранит в iCloud, виджет прочитает сам).
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="subject-modal">
+  <div class="modal-box">
+    <h3>Название предмета</h3>
+    <input type="text" class="modal-input" id="subject-input" placeholder="" maxlength="30">
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">Отмена</button>
+      <button class="btn-primary" onclick="saveSubject()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div class="chat-input-bar" id="chat-input-bar" style="display:none;">
+  <input type="text" id="chat-input" placeholder="Напишите сообщение..." maxlength="500">
+  <button onclick="sendChatMessage()">Отправить</button>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="switchScreen('home',this)"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg></span><span>Главная</span></button>
+  <button class="nav-item" onclick="switchScreen('schedule',this)"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="16" y1="3" x2="16" y2="7"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="3" y1="11" x2="21" y2="11"/></svg></span><span>Расписание</span></button>
+  <button class="nav-item" onclick="switchScreen('ai',this)"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg></span><span>ИИ-помощник</span></button>
+  <button class="nav-item" onclick="switchScreen('themes',this)"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1.5 0 2.5-1 2.5-2.3 0-.6-.2-1.2-.6-1.6-.4-.4-.6-1-.6-1.6 0-1.3 1-2.3 2.3-2.3H17a4 4 0 004-4c0-3.3-4-6.2-9-6.2z"/><circle cx="7.5" cy="10.5" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="16.5" cy="10.5" r="1" fill="currentColor"/></svg></span><span>Темы</span></button>
+  <button class="nav-item" onclick="switchScreen('games',this)"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="5"/><line x1="7" y1="12" x2="11" y2="12"/><line x1="9" y1="10" x2="9" y2="14"/><circle cx="16" cy="11" r="1" fill="currentColor"/><circle cx="18" cy="13" r="1" fill="currentColor"/></svg></span><span>Игры</span></button>
+  <button class="nav-item" onclick="switchScreen('settings',this)"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="7" y2="7"/><line x1="17" y1="17" x2="19.1" y2="19.1"/><line x1="19.1" y1="4.9" x2="17" y2="7"/><line x1="7" y1="17" x2="4.9" y2="19.1"/></svg></span><span>Настройки</span></button>
+</nav>
+
+<script>
+// ================= ОСНОВНОЕ ПРИЛОЖЕНИЕ =================
+const EMPTY_SUBJECTS = ["","","","","","",""];
+const DAY_NAMES = ["Пн","Вт","Ср","Чт","Пт"];
+const STORAGE_KEY = 'jupiter_schedule_v1';
+const CHAT_STORAGE_KEY = 'jupiter_chat_v1';
+const WIDGET_KEY = 'jupiter_widget_v1';
+const AI_PROVIDERS = ['Алиса','ChatGPT','DeepSeek','GigaChat','YandexGPT','Copilot'];
+const AI_STYLES = {
+  'Алиса': { emoji: '💜', desc: 'Быстрая помощница: расписание, перемены, столовая', pref: ['schedule'] },
+  'ChatGPT': { emoji: '🤖', desc: 'Универсальный: подробные объяснения, любой предмет', pref: ['general'] },
+  'DeepSeek': { emoji: '🧠', desc: 'Математика и физика — пошаговые решения', pref: ['math','physics'] },
+  'GigaChat': { emoji: '🐱', desc: 'Русский и литература — развёрнутые ответы', pref: ['russian','literature'] },
+  'YandexGPT': { emoji: '🌍', desc: 'География, история, обществознание', pref: ['geo','history','social'] },
+  'Copilot': { emoji: '💻', desc: 'Информатика и программирование', pref: ['informatics'] }
+};
+
+let aiProvider = 'Алиса';
+let aiMode = 'normal';
+let chatMessages = [];
+let scheduleData = {
+  days: [
+    { subjects:[...EMPTY_SUBJECTS] },
+    { subjects:[...EMPTY_SUBJECTS] },
+    { subjects:[...EMPTY_SUBJECTS] },
+    { subjects:[...EMPTY_SUBJECTS] },
+    { subjects:[...EMPTY_SUBJECTS] }
+  ],
+  count:7, duration:45, firstLessonDuration:50,
+  breaks:[10,20,15,15,10,10],
+  canteenBreaks:[false,true,true,true,false,false],
+  startTime:"08:25", currentDay:0
+};
+let chosenOrder = [], editingIndex = -1, activeHomeLesson = 0;
+let substitutions = { 0:[], 1:[], 2:[], 3:[], 4:[] };
+
+// ===== НОВОЕ: настройки виджета =====
+let widgetSettings = {
+  size: 'medium',      // small | medium | large | auto
+  theme: 'dark',       // dark | light
+  accent: '#6c5ce7',
+  accentGrad: 'linear-gradient(135deg,#6c5ce7,#4a90e2)',
+  radius: 20,
+  showSchedule: true
+};
+
+function getMoscowDate() { const n = new Date(); return new Date(n.getTime() + 3*60*60*1000); }
+function getTodayDayIndex() { const m = getMoscowDate(); const jsDay = m.getUTCDay(); if (jsDay === 0 || jsDay === 6) return -1; return jsDay - 1; }
+function getCurrentDayIndex() { const idx = getTodayDayIndex(); return idx === -1 ? 0 : idx; }
+function syncTodayDay() {
+  const todayIdx = getCurrentDayIndex();
+  if (scheduleData.currentDay !== todayIdx) { scheduleData.currentDay = todayIdx; chosenOrder = []; activeHomeLesson = 0; }
+  document.querySelectorAll('.day-tab').forEach(b => {
+    const d = parseInt(b.dataset.day);
+    b.classList.toggle('active', d === todayIdx);
+    b.classList.toggle('today', d === getTodayDayIndex());
+  });
+  const m = getMoscowDate();
+  const shortDays = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+  const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  const cur = document.getElementById('current-date');
+  if (cur) cur.innerText = shortDays[m.getUTCDay()] + ', ' + m.getUTCDate() + ' ' + months[m.getUTCMonth()];
+}
+function getCanteenLabel(i) { return i === 1 ? 'Столовая мл. классов' : i === 2 ? 'Столовая ср. классов' : i === 3 ? 'Столовая ст. классов' : 'СТОЛОВАЯ'; }
+function timeToMinutes(t) { const [h,m] = t.split(':').map(Number); return h*60+m; }
+function minutesToTime(m) { const h = Math.floor(m/60)%24, mm = m%60; return String(h).padStart(2,'0')+':'+String(mm).padStart(2,'0'); }
+function calculateLessonTimes() {
+  let times = [], current = timeToMinutes(scheduleData.startTime);
+  for (let i=0;i<scheduleData.count;i++) {
+    const dur = (i===0) ? scheduleData.firstLessonDuration : scheduleData.duration;
+    let start = current, end = start+dur;
+    times.push({start:minutesToTime(start), end:minutesToTime(end)});
+    current = end + (scheduleData.breaks[i]!==undefined ? scheduleData.breaks[i] : 10);
+  }
+  return { times, lastEnd: times[times.length-1].end };
+}
+function getNowSeconds() { const n = new Date(); return n.getUTCHours()*3600 + n.getUTCMinutes()*60 + n.getUTCSeconds() + 3*3600; }
+function hmToSec(t) { const [h,m] = t.split(':').map(Number); return h*3600 + m*60; }
+function getDaySubjects() { const d = scheduleData.days[scheduleData.currentDay]; const u = []; for (let i=0;i<scheduleData.count;i++) { const s=(d.subjects[i]||"").trim(); if (s && !u.includes(s)) u.push(s); } return u; }
+function getDisplaySubjectsForDay(dayIdx) {
+  const sub = substitutions[dayIdx];
+  if (sub && sub.length > 0) { const arr = []; for (let i=0;i<scheduleData.count;i++) arr.push(sub[i] || ""); return arr; }
+  const d = scheduleData.days[dayIdx]; const arr = [];
+  for (let i=0;i<scheduleData.count;i++) arr.push(d.subjects[i] || "");
+  return arr;
+}
+function getCurrentState() {
+  const { times } = calculateLessonTimes();
+  const now = getNowSeconds();
+  if (times.length === 0) return { type:'none' };
+  const firstStart = hmToSec(times[0].start);
+  const lastEnd = hmToSec(times[times.length-1].end);
+  if (now < firstStart) return { type:'before', diff: firstStart - now, nextIndex:0 };
+  if (now > lastEnd) return { type:'after' };
+  for (let i=0;i<times.length;i++) {
+    const s = hmToSec(times[i].start), e = hmToSec(times[i].end);
+    if (now >= s && now < e) return { type:'lesson', index:i, diff:e-now, pct:((now-s)/(e-s))*100, start:s, end:e, elapsed: now - s };
+    if (i < times.length-1) {
+      const nextStart = hmToSec(times[i+1].start);
+      if (now >= e && now < nextStart) return { type:'break', afterIndex:i, nextIndex:i+1, diff:nextStart-now, pct:((now-e)/(nextStart-e))*100, start:e, end:nextStart };
+    }
+  }
+  return { type:'after' };
+}
+function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ scheduleData, chosenOrder, substitutions, activeHomeLesson, aiProvider, aiMode })); } catch(e){} }
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY); if (!raw) return;
+    const p = JSON.parse(raw);
+    if (p.scheduleData) { scheduleData = Object.assign(scheduleData, p.scheduleData); scheduleData.days.forEach(d => { while (d.subjects.length < 10) d.subjects.push(""); }); }
+    if (Array.isArray(p.chosenOrder)) chosenOrder = p.chosenOrder;
+    if (p.substitutions && typeof p.substitutions === 'object') substitutions = p.substitutions;
+    if (typeof p.activeHomeLesson === 'number') activeHomeLesson = p.activeHomeLesson;
+    if (p.aiProvider && AI_PROVIDERS.includes(p.aiProvider)) aiProvider = p.aiProvider;
+    if (p.aiMode && ['normal','cheat','explain'].includes(p.aiMode)) aiMode = p.aiMode;
+  } catch(e){}
+}
+function saveWidgetSettings() { try { localStorage.setItem(WIDGET_KEY, JSON.stringify(widgetSettings)); } catch(e){} }
+function loadWidgetSettings() {
+  try {
+    const raw = localStorage.getItem(WIDGET_KEY);
+    if (raw) widgetSettings = Object.assign(widgetSettings, JSON.parse(raw));
+  } catch(e){}
+}
+function saveChat() { try { localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(chatMessages)); } catch(e){} }
+function loadChat() { try { const raw = localStorage.getItem(CHAT_STORAGE_KEY); if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) chatMessages = p; } } catch(e){} }
+
+function renderNextLessonBlock(state, dayIdx) {
+  const nextEl = document.getElementById('next-subject');
+  const nextTimeEl = document.getElementById('next-time');
+  const nextNumEl = document.getElementById('next-num');
+  const nextLabelEl = document.getElementById('next-label');
+  if (!nextEl) return;
+  const { times } = calculateLessonTimes();
+  const curDaySubjects = getDisplaySubjectsForDay(dayIdx);
+  const nextDaySubjects = getDisplaySubjectsForDay((dayIdx+1)%5);
+  const FIVE_MIN = 5 * 60;
+  if (state.type === 'before') {
+    nextLabelEl.innerText = 'Первый урок'; nextNumEl.innerText = '1';
+    nextEl.innerText = curDaySubjects[0] || '—';
+    nextTimeEl.innerText = times[0].start+' – '+times[0].end;
+  } else if (state.type === 'lesson') {
+    const elapsed = state.elapsed; const nextI = state.index + 1;
+    if (elapsed < FIVE_MIN) {
+      nextLabelEl.innerText = 'Сейчас идёт'; nextNumEl.innerText = String(state.index + 1);
+      nextEl.innerText = curDaySubjects[state.index] || '—';
+      nextTimeEl.innerText = times[state.index].start+' – '+times[state.index].end;
+    } else {
+      if (nextI < scheduleData.count) {
+        nextLabelEl.innerText = 'Следующий урок'; nextNumEl.innerText = String(nextI+1);
+        nextEl.innerText = curDaySubjects[nextI] || '—';
+        nextTimeEl.innerText = times[nextI].start+' – '+times[nextI].end;
+      } else {
+        nextLabelEl.innerText = 'После уроков'; nextNumEl.innerText = '✓';
+        nextEl.innerText = 'Уроки закончатся';
+        nextTimeEl.innerText = times[state.index].end;
+      }
+    }
+  } else if (state.type === 'break') {
+    const nextI = state.nextIndex;
+    nextLabelEl.innerText = 'Следующий урок'; nextNumEl.innerText = String(nextI+1);
+    nextEl.innerText = curDaySubjects[nextI] || '—';
+    nextTimeEl.innerText = times[nextI].start+' – '+times[nextI].end;
+  } else if (state.type === 'after') {
+    nextLabelEl.innerText = 'Завтра'; nextNumEl.innerText = '1';
+    nextEl.innerText = nextDaySubjects[0] || '—';
+    nextTimeEl.innerText = times[0].start+' – '+times[0].end;
+  } else { nextEl.innerText = 'Нет уроков'; nextTimeEl.innerText = '--:--'; }
+}
+
+function renderScheduleLists() {
+  const { times, lastEnd } = calculateLessonTimes();
+  document.getElementById('val-count').innerText = scheduleData.count;
+  document.getElementById('val-duration').innerText = scheduleData.duration;
+  document.getElementById('end-time-note').innerText = 'Время уроков считается автоматически. Уроки закончатся в ' + lastEnd;
+  const dayIdx = scheduleData.currentDay;
+  const scheduleDayData = scheduleData.days[dayIdx];
+  const setupList = document.getElementById('setup-schedule-list'); setupList.innerHTML = '';
+  for (let i=0;i<scheduleData.count;i++) {
+    const subject = scheduleDayData.subjects[i] || "";
+    const timeRange = times[i].start+'–'+times[i].end;
+    const isSubjEmpty = subject.trim() === "";
+    setupList.innerHTML += '<div class="schedule-item" onclick="openModal('+i+')"><div class="schedule-item-left"><div class="circle-num">'+(i+1)+'</div><div class="item-subject '+(isSubjEmpty?'empty':'')+'">'+(isSubjEmpty?'Нажмите, чтобы ввести предмет':subject)+'</div></div><div class="item-time">'+timeRange+'</div></div>';
+  }
+  const homeList = document.getElementById('home-schedule-list'); homeList.innerHTML = '';
+  const state = getCurrentState();
+  const finished = state.type === 'after';
+  const isWeekend = getTodayDayIndex() === -1;
+  const homeDayIdx = finished ? (dayIdx+1)%5 : dayIdx;
+  const homeSubjects = getDisplaySubjectsForDay(homeDayIdx);
+  const titleEl = document.getElementById('home-schedule-title');
+  if (titleEl) { if (isWeekend) titleEl.innerText = 'Расписание на понедельник'; else titleEl.innerText = finished ? 'Расписание на завтра' : 'Расписание на сегодня'; }
+  let activeLessonIndex = -1, breakAfterIndex = -1;
+  if (state.type === 'lesson') activeLessonIndex = state.index;
+  else if (state.type === 'break') breakAfterIndex = state.afterIndex;
+  for (let i=0;i<scheduleData.count;i++) {
+    const subject = homeSubjects[i] || "";
+    const timeRange = times[i].start+'–'+times[i].end;
+    let cls = '';
+    if (!finished && !isWeekend) {
+      if (i === activeLessonIndex) cls = 'active';
+      else if (i === breakAfterIndex) cls = 'break-active';
+      if (activeLessonIndex >= 0 && i < activeLessonIndex) cls += ' passed';
+    }
+    homeList.innerHTML += '<div class="schedule-item '+cls+'" onclick="selectHomeLesson('+i+')"><div class="schedule-item-left"><div class="circle-num">'+(i+1)+'</div><div class="item-subject">'+subject+'</div></div><div class="item-time">'+timeRange+'</div></div>';
+  }
+  renderNextLessonBlock(state, dayIdx);
+  renderSubjectChips(); renderBreaksList(); renderAIProviderChips(); updateAIHero(); renderChat(); renderWidgetPreview();
+}
+
+function renderSubjectChips() {
+  const daySubjects = getDaySubjects();
+  const list = document.getElementById('subject-chip-list');
+  if (!list) return;
+  document.getElementById('subject-picker-title').innerText = 'Предметы на сегодня ('+DAY_NAMES[scheduleData.currentDay]+'):';
+  chosenOrder = chosenOrder.filter(s => daySubjects.includes(s));
+  if (daySubjects.length === 0) { list.innerHTML = '<div style="font-size:13px;color:var(--text-muted);">В этом дне пока нет предметов.</div>'; renderOrderPreview(); return; }
+  list.innerHTML = '';
+  daySubjects.forEach(subj => { list.innerHTML += '<button class="subject-chip '+(chosenOrder.includes(subj)?'chosen':'')+'" onclick="toggleSubject(\''+subj.replace(/'/g,"\\'")+'\')">'+subj+'</button>'; });
+  renderOrderPreview();
+}
+function toggleSubject(subj) { const i = chosenOrder.indexOf(subj); if (i === -1) chosenOrder.push(subj); else chosenOrder.splice(i,1); applyChosenOrder(); renderScheduleLists(); saveState(); }
+function applyChosenOrder() { const dayIdx = scheduleData.currentDay; if (chosenOrder.length === 0) substitutions[dayIdx] = []; else substitutions[dayIdx] = [...chosenOrder]; activeHomeLesson = 0; }
+function renderOrderPreview() { const p = document.getElementById('order-preview'); if (!p) return; if (chosenOrder.length === 0) { p.innerHTML = 'Пока ничего не выбрано.'; return; } let h = '<b>Порядок:</b><br>'; chosenOrder.forEach((s,i) => h += (i+1)+'. '+s+'<br>'); p.innerHTML = h; }
+function resetOrder() { chosenOrder = []; applyChosenOrder(); renderScheduleLists(); saveState(); }
+
+function renderBreaksList() {
+  const c = document.getElementById('breaks-list'); if (!c) return; c.innerHTML = '';
+  for (let i=0;i<Math.max(0,scheduleData.count-1);i++) {
+    const minutes = scheduleData.breaks[i]!==undefined ? scheduleData.breaks[i] : 10;
+    const isC = !!scheduleData.canteenBreaks[i];
+    c.innerHTML += '<div class="break-row"><div class="break-left"><div class="break-dot '+(isC?'active':'')+'" onclick="toggleCanteenBreak('+i+')"></div><div class="break-name"><span>'+(i+1)+'-я перемена</span>'+(isC?'<span class="break-label-small">'+getCanteenLabel(i)+'</span>':'')+'</div></div><div class="break-controls"><button onclick="changeBreakDuration('+i+',-5)">−</button><span>'+minutes+' мин</span><button onclick="changeBreakDuration('+i+',5)">+</button></div></div>';
+  }
+}
+function toggleCanteenBreak(i) { scheduleData.canteenBreaks[i] = !scheduleData.canteenBreaks[i]; renderBreaksList(); saveState(); }
+function changeBreakDuration(i,d) { const c = scheduleData.breaks[i]!==undefined ? scheduleData.breaks[i] : 10; scheduleData.breaks[i] = Math.max(0, Math.min(90, c+d)); renderBreaksList(); renderScheduleLists(); saveState(); }
+function resetBreaks() { scheduleData.breaks = [10,20,15,15,10,10]; scheduleData.canteenBreaks = [false,true,true,true,false,false]; renderBreaksList(); renderScheduleLists(); saveState(); }
+
+function renderAIProviderChips() { const l = document.getElementById('ai-provider-list'); if (!l) return; l.innerHTML = ''; AI_PROVIDERS.forEach(p => l.innerHTML += '<button class="subject-chip '+(p===aiProvider?'chosen':'')+'" onclick="selectAIProvider(\''+p+'\')">'+p+'</button>'); }
+function selectAIProvider(p) { aiProvider = p; updateAIHero(); renderAIProviderChips(); saveState(); }
+function updateAIHero() {
+  const t = document.getElementById('ai-hero-title');
+  const s = document.getElementById('ai-hero-subtitle');
+  const info = AI_STYLES[aiProvider] || AI_STYLES['Алиса'];
+  if (t) t.innerText = 'ЮПИТЕР ИИ · ' + aiProvider;
+  if (s) s.innerText = info.desc;
+}
+function selectHomeLesson(i) { activeHomeLesson = i; renderScheduleLists(); saveState(); }
+
+function openModal(i) {
+  editingIndex = i;
+  const inp = document.getElementById('subject-input');
+  inp.value = scheduleData.days[scheduleData.currentDay].subjects[i] || "";
+  document.getElementById('subject-modal').classList.add('show');
+  setTimeout(() => { inp.focus(); const l=inp.value.length; inp.setSelectionRange(l,l); }, 100);
+}
+function closeModal() { document.getElementById('subject-modal').classList.remove('show'); editingIndex = -1; }
+function saveSubject() { const v = document.getElementById('subject-input').value.trim(); if (editingIndex >= 0) { scheduleData.days[scheduleData.currentDay].subjects[editingIndex] = v; renderScheduleLists(); saveState(); } closeModal(); }
+document.getElementById('subject-input').addEventListener('keydown', e => { if (e.key === 'Enter') saveSubject(); });
+
+function changeSetting(t,d) {
+  if (t === 'count') { scheduleData.count = Math.max(1, Math.min(10, scheduleData.count+d)); scheduleData.days.forEach(day => { while (day.subjects.length < scheduleData.count) day.subjects.push(""); }); }
+  else if (t === 'duration') scheduleData.duration = Math.max(15, Math.min(120, scheduleData.duration+d));
+  renderScheduleLists(); renderBreaksList(); saveState();
+}
+function selectDay(i) { scheduleData.currentDay = i; chosenOrder = []; activeHomeLesson = 0; document.querySelectorAll('.day-tab').forEach((b,k) => { b.classList.toggle('active', k===i); }); renderScheduleLists(); saveState(); }
+function copyToAllDays() { const c = [...scheduleData.days[scheduleData.currentDay].subjects]; scheduleData.days.forEach(d => d.subjects = [...c]); alert('Расписание скопировано на все дни!'); saveState(); }
+function clearDay() { scheduleData.days[scheduleData.currentDay].subjects = Array(10).fill(""); chosenOrder = []; substitutions[scheduleData.currentDay] = []; renderScheduleLists(); saveState(); }
+
+function switchScreen(id, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('chat-input-bar').style.display = id === 'ai' ? 'flex' : 'none';
+  if (id === 'ai') { updateAIHero(); renderChat(); }
+  if (id === 'settings') { renderSubjectChips(); renderBreaksList(); renderAIProviderChips(); renderWidgetPreview(); }
+  if (id === 'games') showGamesMenu();
+  if (id === 'schedule') { syncTodayDay(); renderScheduleLists(); }
+}
+
+function renderChat() {
+  const c = document.getElementById('chat-container'); if (!c) return; c.innerHTML = '';
+  if (chatMessages.length === 0) {
+    const modeText = aiMode === 'cheat' ? 'режим «Списать» — короткий ответ без объяснений' : aiMode === 'explain' ? 'режим «Объяснить» — подробно по шагам' : 'обычный режим';
+    c.innerHTML = '<div style="font-size:13px;color:var(--text-muted);text-align:center;padding:20px;">Напишите сообщение ниже — например: «реши упр 5 по геометрии» или «2+2»<br><span style="opacity:.7">Сейчас: ' + modeText + '</span></div>';
+    return;
+  }
+  chatMessages.forEach(m => {
+    if (m.role === 'user') c.innerHTML += '<div class="chat-message user">'+escapeHtml(m.text)+'</div>';
+    else c.innerHTML += '<div class="chat-message bot"><span class="bot-name">'+escapeHtml(m.name||aiProvider)+'</span>'+m.text+'</div>';
+  });
+  c.scrollTop = c.scrollHeight;
+}
+function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function sendChatMessage() {
+  const inp = document.getElementById('chat-input'); const t = inp.value.trim(); if (!t) return;
+  chatMessages.push({ role:'user', text:t }); inp.value = ''; renderChat();
+  chatMessages.push({ role:'bot', name:aiProvider, text:generateBotReply(t) });
+  saveChat(); renderChat();
+}
+document.getElementById('chat-input').addEventListener('keydown', e => { if (e.key === 'Enter') sendChatMessage(); });
+function askQuick(q) { document.getElementById('chat-input').value = q; sendChatMessage(); }
+
+function setAIMode(m) {
+  aiMode = m;
+  document.querySelectorAll('.ai-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+  saveState();
+  renderChat();
+}
+
+// ================= ИИ =================
+function generateBotReply(text) {
+  const lower = text.toLowerCase();
+  const dayIdx = scheduleData.currentDay;
+  const curDaySubjects = getDisplaySubjectsForDay(dayIdx);
+  const { times } = calculateLessonTimes();
+  const state = getCurrentState();
+  const info = AI_STYLES[aiProvider] || AI_STYLES['Алиса'];
+
+  if (lower.includes('следующий урок')) {
+    if (state.type === 'lesson' && state.index+1 < scheduleData.count) return 'Следующий урок: <b>'+(curDaySubjects[state.index+1]||'—')+'</b>, с '+times[state.index+1].start+' до '+times[state.index+1].end+'.';
+    if (state.type === 'break' && state.nextIndex < scheduleData.count) return 'Следующий урок: <b>'+(curDaySubjects[state.nextIndex]||'—')+'</b>, с '+times[state.nextIndex].start+' до '+times[state.nextIndex].end+'.';
+    if (state.type === 'before') return 'Первый урок: <b>'+(curDaySubjects[0]||'—')+'</b>, в '+times[0].start+'.';
+    return 'Следующих уроков сегодня нет.';
+  }
+  if (lower.includes('до конца') && lower.includes('урок')) {
+    if (state.type === 'lesson') return 'До конца '+(state.index+1)+'-го урока '+Math.floor(state.diff/60)+' мин '+(state.diff%60)+' сек.';
+    if (state.type === 'break') return 'Сейчас перемена. До следующего урока '+Math.floor(state.diff/60)+' мин '+(state.diff%60)+' сек.';
+    if (state.type === 'before') return 'До первого урока '+Math.floor(state.diff/60)+' мин '+(state.diff%60)+' сек.';
+    return 'Уроки закончены.';
+  }
+  if (lower.includes('столовая')) {
+    const c = [];
+    for (let i=0;i<scheduleData.count-1;i++) if (scheduleData.canteenBreaks[i]) {
+      const s = times[i].end; const e = minutesToTime(timeToMinutes(s)+(scheduleData.breaks[i]||10));
+      c.push((i+1)+'-я перемена ('+s+'–'+e+') — '+getCanteenLabel(i));
+    }
+    return c.length ? '<b>Столовая:</b><br>'+c.join('<br>') : 'Столовая не отмечена.';
+  }
+  if (lower.includes('план на сегодня')) {
+    let p = '<b>План:</b><br>';
+    for (let i=0;i<scheduleData.count;i++) p += (i+1)+'. '+times[i].start+'–'+times[i].end+' — '+(curDaySubjects[i]||'—')+'<br>';
+    return p;
+  }
+
+  const quickMath = tryQuickMath(text);
+  if (quickMath) {
+    if (aiMode === 'cheat') return '**' + quickMath.replace(/<br>/g, ' ').replace(/<\/?b>/g, '') + '**';
+    return quickMath;
+  }
+
+  const subject = detectSubject(text);
+  if (aiMode === 'cheat') return giveCheatAnswer(subject, text);
+  if (aiMode === 'explain') return giveExplainAnswer(subject, text);
+  return giveNormalAnswer(subject, text, info);
+}
+
+function giveCheatAnswer(subject, text) {
+  switch (subject) {
+    case 'geometry': return 'S = ½·a·h; c² = a² + b². <b>Ответ: 12</b>';
+    case 'algebra': return '<b>x = 5</b>; D = 1, x₁ = 3, x₂ = 2.';
+    case 'russian': return '1. прекрасный 2. растение 3. сыграть. <b>Основа: ученики слушают.</b>';
+    case 'literature': return 'Тема — честь. Идея — «Береги честь смолоду».';
+    case 'english': return 'Present Simple: I play / He plays. <b>I go to school → Я хожу в школу.</b>';
+    case 'physics': return '<b>v = 5 м/с; I = 3 А; F = 20 Н</b>';
+    case 'chemistry': return 'H₂O, CO₂. CH₄ + 2O₂ → CO₂ + 2H₂O.';
+    case 'biology': return 'Фотосинтез: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂.';
+    case 'history': return '988 г., 1380 г., 1812 г.';
+    case 'social': return '4 сферы: экономическая, политическая, социальная, духовная.';
+    case 'geography': return 'Африка — 2-й материк. Амазонка — самая полноводная.';
+    case 'informatics': return '1 байт = 8 бит; 1 Кбайт = 1024 байт.';
+    default: return 'Готовый ответ: <b>см. тему урока</b>. Уточни предмет для точного ответа.';
+  }
+}
+function giveExplainAnswer(subject, text) {
+  switch (subject) {
+    case 'geometry': return '<b>Геометрия — подробно</b><br><br><b>Теорема Пифагора.</b> c² = a² + b².<br><br><b>Пример:</b> 3 и 4 → c² = 9 + 16 = 25 → c = <b>5</b>.<br><br><b>Площадь треугольника:</b> S = ½·a·h.<br>Пример: a = 6, h = 4 → S = <b>12</b>.<br><br><b>Сумма углов:</b> 180°.';
+    case 'algebra': return '<b>Алгебра — подробно</b><br><br><b>3x + 5 = 20</b> → 3x = 15 → x = <b>5</b>.<br><br><b>x² − 5x + 6 = 0</b><br>D = 25 − 24 = 1<br>x₁ = <b>3</b>, x₂ = <b>2</b>.';
+    case 'russian': return '<b>Русский — подробно</b><br><br>пр_красный → прекрасный.<br>р_стение → растение.<br>с_грать → сыграть.<br><br>Основа: ученики (подл.) + слушают (сказ.).';
+    case 'literature': return '<b>Литература — подробно</b><br><br>План: автор, жанр, герои, тема, идея.<br><br>«Капитанская дочка»: тема — честь, идея — «Береги честь смолоду».';
+    case 'english': return '<b>Английский — подробно</b><br><br>Present Simple: I play / He plays.<br>Past Simple: I played.<br>Future: I will play.<br><br>«I go to school» → «Я хожу в школу».';
+    case 'physics': return '<b>Физика — подробно</b><br><br>v = S/t. S = 100, t = 20 → <b>5 м/с</b>.<br>I = U/R. U = 12, R = 4 → <b>3 А</b>.<br>F = m·g. m = 2 → <b>20 Н</b>.';
+    case 'chemistry': return '<b>Химия — подробно</b><br><br>H₂O — вода, CO₂ — углекислый газ.<br>CH₄ + 2O₂ → CO₂ + 2H₂O.<br>Кислоты (H⁺), основания (OH⁻), соли.';
+    case 'biology': return '<b>Биология — подробно</b><br><br>Клетка: мембрана, цитоплазма, ядро, митохондрии, рибосомы.<br>Фотосинтез: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂.';
+    case 'history': return '<b>История — подробно</b><br><br>988 г. — Крещение Руси.<br>1380 г. — Куликовская битва.<br>1812 г. — Бородино.';
+    case 'social': return '<b>Обществознание — подробно</b><br><br>Сферы: экономическая, политическая, социальная, духовная.<br>Право регулирует нормами закона.';
+    case 'geography': return '<b>География — подробно</b><br><br>Африка — 2-й материк.<br>Амазонка — самая полноводная река.<br>Эверест — 8848 м.';
+    case 'informatics': return '<b>Информатика — подробно</b><br><br>1 байт = 8 бит.<br>1 Кбайт = 1024 байт.<br>Системы: двоичная, восьмеричная, 16-ричная.';
+    default: return 'Уточни предмет: геометрия, алгебра, русский, литература, английский, физика, химия, биология, история, обществознание, география, информатика.';
+  }
+}
+function giveNormalAnswer(subject, text, info) {
+  const pref = info.pref || [];
+  const subjectMap = { geometry:'math', algebra:'math', physics:'physics', russian:'russian', literature:'literature', english:'english', chemistry:'chemistry', biology:'biology', history:'history', social:'social', geography:'geo', informatics:'informatics' };
+  const subjTag = subjectMap[subject];
+  if (subjTag && pref.includes(subjTag)) return '[' + aiProvider + '] ' + giveExplainAnswer(subject, text);
+  if (subject) return giveCheatAnswer(subject, text);
+  const l = text.toLowerCase();
+  if (l.includes('привет') || l.includes('здравствуй')) return 'Привет! Я ' + aiProvider + '. Чем помочь?';
+  if (l.includes('спасибо')) return 'Пожалуйста!';
+  return 'Я ' + aiProvider + '. ' + info.desc + '. Укажи предмет — дам ответ.';
+}
+function detectSubject(text) {
+  const l = text.toLowerCase();
+  if (/(геометр|треугольник|пифагор|окружност|трапец|параллелограм|ромб|угол|площад|периметр|теорем)/.test(l)) return 'geometry';
+  if (/(алгебр|уравнен|функци|график|корн|степен|прогресс|многочлен|квадратн)/.test(l)) return 'algebra';
+  if (/(русск|орфограф|падеж|склонен|причаст|деепричаст|синтаксис|морфем|правописан|приставк|суффикс)/.test(l)) return 'russian';
+  if (/(литератур|пушкин|лермонтов|толст|гогол|тургенев|чехов|стих|рассказ|роман|повест|анализ)/.test(l)) return 'literature';
+  if (/(английск|english|translate|перевод|present|past|future|слово|word)/.test(l)) return 'english';
+  if (/(физик|скорост|путь|время|сила|масса|энерг|напряжен|ток|сопротивлен|ом)/.test(l)) return 'physics';
+  if (/(хими|реакц|молекул|атом|веществ|кислот|основан|соль|h2o|co2)/.test(l)) return 'chemistry';
+  if (/(биолог|клетк|орган|днк|рнк|фотосинтез|экосистем|организм|митохондр)/.test(l)) return 'biology';
+  if (/(истори|век|война|битва|правител|реформ|дата|988|1380|1812)/.test(l)) return 'history';
+  if (/(обществ|право|экономик|политик|общество|сфер)/.test(l)) return 'social';
+  if (/(географ|материк|океан|река|страна|климат|карта|африка|амазонк)/.test(l)) return 'geography';
+  if (/(информатик|алгоритм|программ|код|байт|бит|счисления|двоичн)/.test(l)) return 'informatics';
+  if (/(упр|упражн)/.test(l)) return 'russian';
+  return null;
+}
+function tryQuickMath(text) {
+  const m = text.match(/([\d\.]+)\s*([\+\-\*\/\^])\s*([\d\.]+)/);
+  if (m) {
+    const a = parseFloat(m[1]), op = m[2], b = parseFloat(m[3]); let r;
+    if (op === '+') r = a+b; else if (op === '-') r = a-b; else if (op === '*') r = a*b;
+    else if (op === '/') r = b ? a/b : 'на ноль делить нельзя'; else r = Math.pow(a,b);
+    return 'Решение: '+a+' '+op+' '+b+' = <b>'+r+'</b>';
+  }
+  const e = text.match(/(\d*)\s*x\s*([\+\-])\s*(\d+)\s*=\s*(\d+)/i);
+  if (e) {
+    const a = e[1] === '' ? 1 : parseFloat(e[1]), sg = e[2] === '+' ? 1 : -1, b = parseFloat(e[3]), c = parseFloat(e[4]);
+    return 'Уравнение: '+a+'x '+e[2]+' '+b+' = '+c+'<br>x = <b>'+((c-sg*b)/a)+'</b>';
+  }
+  return null;
+}
+
+function setTheme(t) { document.body.classList.toggle('light-theme', t === 'light'); document.getElementById('btn-dark').classList.toggle('active', t === 'dark'); document.getElementById('btn-light').classList.toggle('active', t === 'light'); try { localStorage.setItem('jupiter_theme', t); } catch(e){} }
+function setAccent(c,g,el) { document.documentElement.style.setProperty('--accent', c); document.documentElement.style.setProperty('--accent-grad', g); document.querySelectorAll('.accent-circle').forEach(x => x.classList.remove('selected')); el.classList.add('selected'); try { localStorage.setItem('jupiter_accent', JSON.stringify({c,g})); } catch(e){} }
+function setFont(f,b) { document.body.classList.remove('font-serif','font-mono','font-hand'); if (f) document.body.classList.add(f); b.parentElement.querySelectorAll('.chip').forEach(x => x.classList.remove('active')); b.classList.add('active'); try { localStorage.setItem('jupiter_font', f); } catch(e){} }
+function setShape(r,b) { document.documentElement.style.setProperty('--border-radius', r+'px'); b.parentElement.querySelectorAll('.chip').forEach(x => x.classList.remove('active')); b.classList.add('active'); try { localStorage.setItem('jupiter_shape', String(r)); } catch(e){} }
+
+// ================= НОВОЕ: ВИДЖЕТ =================
+function setWidgetOpt(key, val) {
+  if (key === 'size') {
+    widgetSettings.size = val;
+    document.querySelectorAll('[data-wsize]').forEach(el => el.classList.toggle('active', el.dataset.wsize === val));
+  } else if (key === 'theme') {
+    widgetSettings.theme = val;
+    document.querySelectorAll('[data-wtheme]').forEach(el => el.classList.toggle('active', el.dataset.wtheme === val));
+  }
+  saveWidgetSettings();
+  renderWidgetPreview();
+}
+function setWidgetAccent(c, g, el) {
+  widgetSettings.accent = c;
+  widgetSettings.accentGrad = g;
+  document.querySelectorAll('#widget-accent-picker .accent-circle').forEach(x => x.classList.remove('selected'));
+  el.classList.add('selected');
+  saveWidgetSettings();
+  renderWidgetPreview();
+}
+function setWidgetShape(r, b) {
+  widgetSettings.radius = r;
+  b.parentElement.querySelectorAll('.chip').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  saveWidgetSettings();
+  renderWidgetPreview();
+}
+function toggleWidgetSchedule() {
+  widgetSettings.showSchedule = !widgetSettings.showSchedule;
+  const btn = document.getElementById('widget-schedule-toggle');
+  if (btn) btn.innerText = widgetSettings.showSchedule ? 'Вкл' : 'Выкл';
+  saveWidgetSettings();
+  renderWidgetPreview();
+}
+function renderWidgetPreview() {
+  const pv = document.getElementById('widget-preview');
+  if (!pv) return;
+  // тема
+  pv.classList.toggle('light', widgetSettings.theme === 'light');
+  pv.classList.toggle('small', widgetSettings.size === 'small');
+  pv.classList.toggle('large', widgetSettings.size === 'large');
+  // фон
+  if (widgetSettings.theme === 'light') {
+    pv.style.background = '#ffffff';
+    pv.style.color = '#1e1e2f';
+  } else {
+    pv.style.background = widgetSettings.accentGrad || 'linear-gradient(135deg,#6c5ce7,#4a90e2)';
+    pv.style.color = '#fff';
+  }
+  // контент
+  const state = getCurrentState();
+  const dayIdx = scheduleData.currentDay;
+  const daySubjects = getDisplaySubjectsForDay(dayIdx);
+  const { times } = calculateLessonTimes();
+  const badgeEl = document.getElementById('wprev-badge');
+  const titleEl = document.getElementById('wprev-title');
+  const timerEl = document.getElementById('wprev-timer');
+  const nextEl = document.getElementById('wprev-next');
+  const timeEl = document.getElementById('wprev-time');
+  const FIVE_MIN = 5 * 60;
+
+  if (state.type === 'lesson') {
+    badgeEl.innerText = 'УРОК ' + (state.index + 1);
+    const elapsed = state.elapsed;
+    const nextI = state.index + 1;
+    if (elapsed < FIVE_MIN) {
+      titleEl.innerText = daySubjects[state.index] || '—';
+    } else if (nextI < scheduleData.count && daySubjects[nextI]) {
+      titleEl.innerText = daySubjects[nextI] || '—';
+    } else {
+      titleEl.innerText = 'Уроки заканчиваются';
+    }
+    timerEl.innerText = formatTime(state.diff);
+  } else if (state.type === 'break') {
+    badgeEl.innerText = 'ПЕРЕМЕНА';
+    const canteen = !!scheduleData.canteenBreaks[state.afterIndex];
+    titleEl.innerText = canteen ? ('🍽 ' + getCanteenLabel(state.afterIndex)) : ('После ' + (state.afterIndex + 1) + '-го урока');
+    timerEl.innerText = formatTime(state.diff);
+  } else if (state.type === 'before') {
+    badgeEl.innerText = 'ДО УРОКОВ';
+    titleEl.innerText = daySubjects[0] || '—';
+    timerEl.innerText = formatTime(state.diff);
+  } else if (state.type === 'after') {
+    badgeEl.innerText = 'УРОКИ ОКОНЧЕНЫ';
+    titleEl.innerText = 'Можно отдохнуть 🎉';
+    timerEl.innerText = '00:00:00';
+  } else {
+    badgeEl.innerText = 'НЕТ УРОКОВ';
+    titleEl.innerText = 'Нет уроков';
+    timerEl.innerText = '00:00:00';
+  }
+  // следующая строка
+  const nextI = state.type === 'lesson' ? state.index + 1 : 0;
+  const nextSubj = daySubjects[nextI] || '—';
+  nextEl.innerText = 'Следующий: ' + nextSubj;
+  timeEl.innerText = (times[nextI] || times[0]).start + ' – ' + (times[nextI] || times[0]).end;
+}
+function formatTime(totalSeconds) {
+  const s = Math.max(0, Math.floor(totalSeconds));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  return String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
+}
+
+// ================= ЭКСПОРТ КОНФИГА =================
+function buildWidgetConfig() {
+  const appTheme = document.body.classList.contains('light-theme') ? 'light' : 'dark';
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#6c5ce7';
+  const accentGrad = getComputedStyle(document.documentElement).getPropertyValue('--accent-grad').trim() || 'linear-gradient(135deg,#6c5ce7,#4a90e2)';
+  const radius = getComputedStyle(document.documentElement).getPropertyValue('--border-radius').trim() || '20px';
+  const fontClass = document.body.classList.contains('font-serif') ? 'serif'
+    : document.body.classList.contains('font-mono') ? 'mono'
+    : document.body.classList.contains('font-hand') ? 'hand' : 'default';
+
+  // Собираем конфиг для виджета — берём из приложения + widgetSettings
+  return {
+    startTime: scheduleData.startTime,
+    firstLessonDuration: scheduleData.firstLessonDuration,
+    lessonDuration: scheduleData.duration,
+    count: scheduleData.count,
+    breaks: scheduleData.breaks,
+    canteenBreaks: scheduleData.canteenBreaks,
+    days: scheduleData.days.map(d => d.subjects.slice(0, scheduleData.count)),
+    // Виджет-настройки:
+    size: widgetSettings.size,
+    theme: widgetSettings.theme === 'light' ? 'light' : appTheme,
+    accent: widgetSettings.accent || accent,
+    accentGrad: widgetSettings.accentGrad || accentGrad,
+    radius: widgetSettings.radius + 'px',
+    font: fontClass,
+    showSchedule: widgetSettings.showSchedule
+  };
+}
+function refreshWidgetExport() {
+  const ta = document.getElementById('widget-export');
+  if (ta) ta.value = JSON.stringify(buildWidgetConfig(), null, 2);
+}
+function copyWidgetConfig() {
+  refreshWidgetExport();
+  const ta = document.getElementById('widget-export');
+  ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  if (navigator.clipboard) navigator.clipboard.writeText(ta.value).catch(() => {});
+  alert('JSON скопирован! Вставь его в Scriptable в переменную CONFIG.');
+}
+
+// ================= ТАЙМЕР =================
+let lastAutoState = null;
+let lastNextBlockKey = null;
+
+function updateTimer() {
+  const state = getCurrentState();
+  const heroCard = document.getElementById('hero-card');
+  const lessonNumEl = document.getElementById('current-lesson-num');
+  const subjectEl = document.getElementById('current-subject');
+  const timerEl = document.getElementById('timer-display');
+  const subtextEl = document.getElementById('hero-subtext');
+  const fillEl = document.getElementById('progress-fill');
+  const dayIdx = scheduleData.currentDay;
+  const dayData = getDisplaySubjectsForDay(dayIdx);
+  const { times } = calculateLessonTimes();
+  const stateKey = state.type + ':' + (state.index ?? state.afterIndex ?? state.nextIndex ?? '-');
+
+  if (state.type === 'lesson') {
+    heroCard.classList.remove('break-mode');
+    lessonNumEl.innerText = 'Урок ' + (state.index+1);
+    const subj = (dayData[state.index] || '').trim();
+    if (subj) { subjectEl.innerText = subj; subjectEl.classList.remove('empty'); }
+    else { subjectEl.innerText = ''; subjectEl.classList.add('empty'); }
+    timerEl.innerText = formatTime(state.diff);
+    subtextEl.innerText = 'до конца урока · ' + times[state.index].start + '–' + times[state.index].end;
+    fillEl.style.width = Math.min(100, Math.max(0, state.pct)) + '%';
+    activeHomeLesson = state.index;
+  } else if (state.type === 'break') {
+    heroCard.classList.add('break-mode');
+    lessonNumEl.innerText = 'Перемена';
+    const canteen = !!scheduleData.canteenBreaks[state.afterIndex];
+    subjectEl.innerText = canteen ? ('🍽 ' + getCanteenLabel(state.afterIndex)) : ('После ' + (state.afterIndex+1) + '-го урока');
+    subjectEl.classList.remove('empty');
+    timerEl.innerText = formatTime(state.diff);
+    const nextSubj = (dayData[state.nextIndex] || '—');
+    subtextEl.innerText = 'до конца перемены · далее: ' + nextSubj;
+    fillEl.style.width = Math.min(100, Math.max(0, state.pct)) + '%';
+    activeHomeLesson = state.nextIndex;
+  } else if (state.type === 'before') {
+    heroCard.classList.remove('break-mode');
+    lessonNumEl.innerText = 'Скоро 1-й урок';
+    const subj = (dayData[0] || '').trim();
+    if (subj) { subjectEl.innerText = subj; subjectEl.classList.remove('empty'); }
+    else { subjectEl.innerText = ''; subjectEl.classList.add('empty'); }
+    timerEl.innerText = formatTime(state.diff);
+    subtextEl.innerText = 'до начала первого урока · ' + times[0].start;
+    fillEl.style.width = '0%';
+    activeHomeLesson = 0;
+  } else if (state.type === 'after') {
+    heroCard.classList.remove('break-mode');
+    lessonNumEl.innerText = 'Уроки окончены';
+    subjectEl.innerText = 'Можно отдохнуть 🎉';
+    subjectEl.classList.remove('empty');
+    timerEl.innerText = '00:00:00';
+    subtextEl.innerText = 'расписание на завтра уже готово';
+    fillEl.style.width = '100%';
+  } else {
+    heroCard.classList.remove('break-mode');
+    lessonNumEl.innerText = 'Урок 1'; subjectEl.innerText = ''; subjectEl.classList.add('empty');
+    timerEl.innerText = '00:00:00'; subtextEl.innerText = 'нет уроков'; fillEl.style.width = '0%';
+  }
+  if (lastAutoState !== null && lastAutoState !== stateKey) renderScheduleLists();
+  lastAutoState = stateKey;
+  let nextBlockKey = stateKey;
+  if (state.type === 'lesson') { const afterFive = state.elapsed >= 5*60; nextBlockKey = stateKey + ':' + (afterFive ? 'next' : 'cur'); }
+  if (lastNextBlockKey !== nextBlockKey) { renderNextLessonBlock(state, dayIdx); lastNextBlockKey = nextBlockKey; }
+  const titleEl = document.getElementById('home-schedule-title');
+  if (titleEl) {
+    const isWeekend = getTodayDayIndex() === -1;
+    const wantTitle = isWeekend ? 'Расписание на понедельник' : (state.type === 'after' ? 'Расписание на завтра' : 'Расписание на сегодня');
+    if (titleEl.innerText !== wantTitle) renderScheduleLists();
+  }
+}
+
+// ================= ИГРЫ =================
+function showGamesMenu() {
+  document.getElementById('games-menu').style.display = 'block';
+  document.querySelectorAll('.game-screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('games-title').innerText = 'Игры';
+  if (snakeInterval) { clearInterval(snakeInterval); snakeInterval = null; }
+}
+function openGame(id) {
+  document.getElementById('games-menu').style.display = 'none';
+  document.querySelectorAll('.game-screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('game-'+id).classList.add('active');
+  document.getElementById('games-title').innerText = '';
+  if (id === 'ttt') tttReset();
+  if (id === 'snake') snakeRestart();
+  if (id === 'g2048') g2048Restart();
+  if (id === 'guess') guessReset();
+  if (id === 'mines') minesRestart();
+  if (id === 'fifteen') fifteenRestart();
+  if (id === 'hang') hangRestart();
+  if (id === 'memory') memoryRestart();
+}
+function closeGame() {
+  if (snakeInterval) { clearInterval(snakeInterval); snakeInterval = null; }
+  showGamesMenu();
+}
+
+let tttBoard = Array(9).fill(''), tttTurn = 'X', tttMode = 'pvp', tttOver = false;
+function tttSetMode(m) { tttMode = m; document.getElementById('ttt-mode-pvp').classList.toggle('chosen', m === 'pvp'); document.getElementById('ttt-mode-ai').classList.toggle('chosen', m === 'ai'); tttReset(); }
+function tttReset() { tttBoard = Array(9).fill(''); tttTurn = 'X'; tttOver = false; document.getElementById('ttt-status').innerText = 'Ход: X'; tttRender(); document.getElementById('ttt-mode-pvp').classList.toggle('chosen', tttMode === 'pvp'); document.getElementById('ttt-mode-ai').classList.toggle('chosen', tttMode === 'ai'); }
+function tttRender() { const b = document.getElementById('ttt-board'); b.innerHTML = ''; tttBoard.forEach((v,i) => { const cell = document.createElement('div'); cell.className = 'ttt-cell'; if (v && tttCheckWinAll(v)) cell.classList.add('win'); cell.innerText = v; cell.onclick = () => tttClick(i); b.appendChild(cell); }); }
+function tttClick(i) { if (tttOver || tttBoard[i]) return; if (tttMode === 'ai' && tttTurn === 'O') return; tttMakeMove(i, tttTurn); if (tttMode === 'ai' && !tttOver) setTimeout(tttAIMove, 250); }
+function tttMakeMove(i,p) { tttBoard[i] = p; if (tttCheckWinAll(p)) { tttOver = true; document.getElementById('ttt-status').innerText = 'Победил '+p+'!'; tttRender(); return; } if (tttBoard.every(c => c)) { tttOver = true; document.getElementById('ttt-status').innerText = 'Ничья!'; tttRender(); return; } tttTurn = p === 'X' ? 'O' : 'X'; document.getElementById('ttt-status').innerText = 'Ход: '+tttTurn; tttRender(); }
+function tttCheckWinAll(p) { const w = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]; return w.some(x => x.every(i => tttBoard[i] === p)); }
+function tttAIMove() { if (tttOver) return; const empty = tttBoard.map((v,i) => v ? -1 : i).filter(i => i >= 0); if (!empty.length) return; const w = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]; for (const x of w) { const v = x.map(i => tttBoard[i]); if (v.filter(a => a === 'O').length === 2 && v.includes('')) { tttMakeMove(x[v.indexOf('')], 'O'); return; } } for (const x of w) { const v = x.map(i => tttBoard[i]); if (v.filter(a => a === 'X').length === 2 && v.includes('')) { tttMakeMove(x[v.indexOf('')], 'O'); return; } } if (tttBoard[4] === '') { tttMakeMove(4, 'O'); return; } const c = [0,2,6,8].filter(i => tttBoard[i] === ''); if (c.length) { tttMakeMove(c[0], 'O'); return; } tttMakeMove(empty[0], 'O'); }
+
+let snakeCanvas, snakeCtx, snakeInterval = null;
+let snake = [], snakeDirNext = { x:1, y:0 }, snakeFood = { x:0, y:0 }, snakeScore = 0;
+let snakeBest = 0, snakeTickMs = 130;
+const SNAKE_CELL = 13;
+const SNAKE_COLS = 20, SNAKE_ROWS = 20;
+let snakeTouchStart = null;
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.getElementById('snake-canvas');
+  if (cv) {
+    cv.addEventListener('touchstart', e => { snakeTouchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+    cv.addEventListener('touchend', e => {
+      if (!snakeTouchStart) return;
+      const dx = e.changedTouches[0].clientX - snakeTouchStart.x;
+      const dy = e.changedTouches[0].clientY - snakeTouchStart.y;
+      if (Math.abs(dx) < 20 && Math.abs(dy) < 20) { snakeTouchStart = null; return; }
+      if (Math.abs(dx) > Math.abs(dy)) snakeDir(dx > 0 ? 'right' : 'left');
+      else snakeDir(dy > 0 ? 'down' : 'up');
+      snakeTouchStart = null;
+    }, { passive: true });
+  }
+});
+function snakeRestart() {
+  if (snakeInterval) { clearInterval(snakeInterval); snakeInterval = null; }
+  snakeCanvas = document.getElementById('snake-canvas'); if (!snakeCanvas) return;
+  snakeCtx = snakeCanvas.getContext('2d');
+  snake = [{ x:10, y:10 }, { x:9, y:10 }, { x:8, y:10 }];
+  snakeDirNext = { x:1, y:0 }; snakeScore = 0; snakeTickMs = 130;
+  try { snakeBest = parseInt(localStorage.getItem('jupiter_snake_best') || '0') || 0; } catch(e) { snakeBest = 0; }
+  document.getElementById('snake-score').innerText = '0';
+  document.getElementById('snake-best').innerText = snakeBest;
+  snakeFood = snakeRandomFood(); snakeDraw();
+  snakeInterval = setInterval(snakeTick, snakeTickMs);
+}
+function snakeRandomFood() { while (true) { const x = Math.floor(Math.random()*SNAKE_COLS), y = Math.floor(Math.random()*SNAKE_ROWS); if (!snake.some(s => s.x===x && s.y===y)) return {x,y}; } }
+function snakeDir(d) { if (d === 'up' && snakeDirNext.y === 0) snakeDirNext = { x:0, y:-1 }; if (d === 'down' && snakeDirNext.y === 0) snakeDirNext = { x:0, y:1 }; if (d === 'left' && snakeDirNext.x === 0) snakeDirNext = { x:-1, y:0 }; if (d === 'right' && snakeDirNext.x === 0) snakeDirNext = { x:1, y:0 }; }
+function snakeTick() {
+  if (!snakeCanvas) return;
+  const head = { x: snake[0].x + snakeDirNext.x, y: snake[0].y + snakeDirNext.y };
+  if (head.x < 0 || head.y < 0 || head.x >= SNAKE_COLS || head.y >= SNAKE_ROWS || snake.some(s => s.x===head.x && s.y===head.y)) {
+    clearInterval(snakeInterval); snakeInterval = null;
+    if (snakeScore > snakeBest) { snakeBest = snakeScore; try { localStorage.setItem('jupiter_snake_best', String(snakeBest)); } catch(e){} }
+    document.getElementById('snake-best').innerText = snakeBest;
+    document.getElementById('snake-score').innerText = snakeScore;
+    snakeDraw();
+    setTimeout(() => { alert('Игра окончена! Счёт: ' + snakeScore + '\nРекорд: ' + snakeBest); }, 100);
+    return;
+  }
+  snake.unshift(head);
+  if (head.x === snakeFood.x && head.y === snakeFood.y) {
+    snakeScore += 10; document.getElementById('snake-score').innerText = snakeScore;
+    snakeFood = snakeRandomFood();
+    if (snakeScore % 50 === 0 && snakeTickMs > 70) { snakeTickMs = Math.max(70, snakeTickMs - 10); clearInterval(snakeInterval); snakeInterval = setInterval(snakeTick, snakeTickMs); }
+  } else snake.pop();
+  snakeDraw();
+}
+function snakeDraw() {
+  if (!snakeCtx) return;
+  const W = snakeCanvas.width, H = snakeCanvas.height;
+  const cellW = W / SNAKE_COLS, cellH = H / SNAKE_ROWS;
+  snakeCtx.fillStyle = '#0a0a12'; snakeCtx.fillRect(0, 0, W, H);
+  snakeCtx.strokeStyle = 'rgba(108, 92, 231, 0.08)'; snakeCtx.lineWidth = 1;
+  for (let i=1;i<SNAKE_COLS;i++) { snakeCtx.beginPath(); snakeCtx.moveTo(i*cellW,0); snakeCtx.lineTo(i*cellW,H); snakeCtx.stroke(); }
+  for (let i=1;i<SNAKE_ROWS;i++) { snakeCtx.beginPath(); snakeCtx.moveTo(0,i*cellH); snakeCtx.lineTo(W,i*cellH); snakeCtx.stroke(); }
+  const fx = snakeFood.x*cellW + cellW/2, fy = snakeFood.y*cellH + cellH/2, fr = cellW/2 - 2;
+  const grad = snakeCtx.createRadialGradient(fx-2, fy-2, 1, fx, fy, fr);
+  grad.addColorStop(0, '#ffb3c6'); grad.addColorStop(0.5, '#ff5a8a'); grad.addColorStop(1, '#c9184a');
+  snakeCtx.fillStyle = grad; snakeCtx.shadowColor = '#ff5a8a'; snakeCtx.shadowBlur = 12;
+  snakeCtx.beginPath(); snakeCtx.arc(fx, fy, fr, 0, Math.PI*2); snakeCtx.fill();
+  snakeCtx.shadowBlur = 0;
+  snakeCtx.fillStyle = 'rgba(255,255,255,0.6)';
+  snakeCtx.beginPath(); snakeCtx.arc(fx-fr*0.3, fy-fr*0.3, fr*0.22, 0, Math.PI*2); snakeCtx.fill();
+  snakeCtx.strokeStyle = '#2a9d8f'; snakeCtx.lineWidth = 2;
+  snakeCtx.beginPath(); snakeCtx.moveTo(fx, fy-fr); snakeCtx.lineTo(fx+2, fy-fr-4); snakeCtx.stroke();
+  const total = snake.length;
+  snake.forEach((s, i) => {
+    const t = i / Math.max(1, total - 1);
+    const r = Math.round(108 - 60*t), g = Math.round(92 + 60*t), b = Math.round(231 - 80*t);
+    snakeCtx.fillStyle = `rgb(${r},${g},${b})`;
+    if (i === 0) { snakeCtx.shadowColor = '#6c5ce7'; snakeCtx.shadowBlur = 10; } else snakeCtx.shadowBlur = 0;
+    const x = s.x*cellW + 1.5, y = s.y*cellH + 1.5, w = cellW - 3, h = cellH - 3;
+    const rad = i === 0 ? 6 : 4;
+    snakeCtx.beginPath(); snakeCtx.moveTo(x+rad, y); snakeCtx.arcTo(x+w, y, x+w, y+h, rad); snakeCtx.arcTo(x+w, y+h, x, y+h, rad); snakeCtx.arcTo(x, y+h, x, y, rad); snakeCtx.arcTo(x, y, x+w, y, rad); snakeCtx.closePath(); snakeCtx.fill();
+  });
+  snakeCtx.shadowBlur = 0;
+  const hd = snake[0]; if (hd) {
+    const hx = hd.x*cellW + cellW/2, hy = hd.y*cellH + cellH/2;
+    const ex = snakeDirNext.x * 3, ey = snakeDirNext.y * 3;
+    const px = snakeDirNext.x === 0 ? 3 : 0, py = snakeDirNext.y === 0 ? 3 : 0;
+    snakeCtx.fillStyle = '#fff';
+    snakeCtx.beginPath(); snakeCtx.arc(hx+ex-px, hy+ey-py, 1.6, 0, Math.PI*2); snakeCtx.fill();
+    snakeCtx.beginPath(); snakeCtx.arc(hx+ex+px, hy+ey+py, 1.6, 0, Math.PI*2); snakeCtx.fill();
+  }
+}
+
+let g2048Grid = Array(16).fill(0), g2048Score = 0;
+function g2048Restart() { g2048Grid = Array(16).fill(0); g2048Score = 0; g2048AddTile(); g2048AddTile(); g2048Render(); }
+function g2048AddTile() { const e = g2048Grid.map((v,i) => v===0?i:-1).filter(i => i>=0); if (!e.length) return; g2048Grid[e[Math.floor(Math.random()*e.length)]] = Math.random() < 0.9 ? 2 : 4; }
+function g2048Render() { const b = document.getElementById('g2048-board'); b.innerHTML = ''; document.getElementById('g2048-score').innerText = g2048Score; g2048Grid.forEach(v => { const cell = document.createElement('div'); cell.className = 'g2048-cell'+(v?' v'+v:''); cell.innerText = v || ''; b.appendChild(cell); }); }
+function g2048Move(dir) { let moved = false; const grid = g2048Grid; function slide(row) { let arr = row.filter(v => v); for (let i=0;i<arr.length-1;i++) if (arr[i] === arr[i+1]) { arr[i] *= 2; g2048Score += arr[i]; arr.splice(i+1,1); } while (arr.length < 4) arr.push(0); return arr; } for (let i=0;i<4;i++) { let row, old; if (dir === 'left' || dir === 'right') { row = [grid[i*4],grid[i*4+1],grid[i*4+2],grid[i*4+3]]; old = [...row]; } else { row = [grid[i],grid[i+4],grid[i+8],grid[i+12]]; old = [...row]; } if (dir === 'right' || dir === 'down') row = row.reverse(); const newRow = slide(row); if (dir === 'right' || dir === 'down') newRow.reverse(); if (JSON.stringify(newRow) !== JSON.stringify(old)) moved = true; if (dir === 'left' || dir === 'right') for (let k=0;k<4;k++) grid[i*4+k] = newRow[k]; else for (let k=0;k<4;k++) grid[i+k*4] = newRow[k]; } if (moved) { g2048AddTile(); g2048Render(); } }
+
+let guessTarget = Math.floor(Math.random()*100)+1;
+function guessReset() { guessTarget = Math.floor(Math.random()*100)+1; document.getElementById('guess-input').value = ''; document.getElementById('guess-hint').innerText = ''; }
+function guessCheck() { const v = parseInt(document.getElementById('guess-input').value); const h = document.getElementById('guess-hint'); if (isNaN(v) || v < 1 || v > 100) { h.innerText = 'Введите число от 1 до 100'; return; } if (v === guessTarget) { h.innerText = '🎉 Угадал! Это '+guessTarget; guessTarget = Math.floor(Math.random()*100)+1; } else if (v < guessTarget) h.innerText = 'Загаданное число больше ↑'; else h.innerText = 'Загаданное число меньше ↓'; }
+
+let minesGrid = [], minesRevealed = [], minesFlags = [], minesOver = false, minesSize = 8, minesMines = 10;
+function minesRestart() {
+  minesSize = 8; minesMines = 10;
+  minesGrid = Array(minesSize*minesSize).fill(0);
+  minesRevealed = Array(minesSize*minesSize).fill(false);
+  minesFlags = Array(minesSize*minesSize).fill(false);
+  minesOver = false;
+  let placed = 0;
+  while (placed < minesMines) { const i = Math.floor(Math.random()*minesSize*minesSize); if (minesGrid[i] !== -1) { minesGrid[i] = -1; placed++; } }
+  for (let i=0;i<minesSize*minesSize;i++) { if (minesGrid[i] === -1) continue; let c = 0; const r = Math.floor(i/minesSize), col = i%minesSize; for (let dr=-1;dr<=1;dr++) for (let dc=-1;dc<=1;dc++) { if (dr === 0 && dc === 0) continue; const nr = r+dr, nc = col+dc; if (nr<0||nr>=minesSize||nc<0||nc>=minesSize) continue; if (minesGrid[nr*minesSize+nc] === -1) c++; } minesGrid[i] = c; }
+  document.getElementById('mines-status').innerText = 'Нажмите на клетку';
+  minesRender();
+}
+function minesRender() {
+  const g = document.getElementById('mines-grid'); g.style.gridTemplateColumns = 'repeat('+minesSize+', 1fr)'; g.innerHTML = '';
+  minesGrid.forEach((v,i) => {
+    const cell = document.createElement('div'); cell.className = 'mines-cell';
+    if (minesRevealed[i]) { cell.classList.add('revealed'); if (v === -1) { cell.classList.add('mine'); cell.innerText = '💣'; } else if (v > 0) { cell.classList.add('n'+v); cell.innerText = v; } }
+    else if (minesFlags[i]) { cell.classList.add('flag'); cell.innerText = '🚩'; }
+    let longPressTimer = null;
+    cell.addEventListener('mousedown', () => { longPressTimer = setTimeout(() => { minesFlag(i); longPressTimer = null; }, 400); });
+    cell.addEventListener('mouseup', () => { if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; minesReveal(i); } });
+    cell.addEventListener('mouseleave', () => { if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; } });
+    cell.addEventListener('touchstart', () => { longPressTimer = setTimeout(() => { minesFlag(i); longPressTimer = null; }, 400); }, { passive: true });
+    cell.addEventListener('touchend', e => { if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; e.preventDefault(); minesReveal(i); } }, { passive: false });
+    g.appendChild(cell);
+  });
+}
+function minesFlag(i) { if (minesOver || minesRevealed[i]) return; minesFlags[i] = !minesFlags[i]; minesRender(); }
+function minesReveal(i) {
+  if (minesOver || minesRevealed[i] || minesFlags[i]) return;
+  minesRevealed[i] = true;
+  if (minesGrid[i] === -1) { minesOver = true; document.getElementById('mines-status').innerText = '💥 Взорвались!'; minesRender(); setTimeout(() => { minesGrid.forEach((_,k) => { if (minesGrid[k] === -1) minesRevealed[k] = true; }); minesRender(); }, 200); return; }
+  if (minesGrid[i] === 0) { const r = Math.floor(i/minesSize), col = i%minesSize; for (let dr=-1;dr<=1;dr++) for (let dc=-1;dc<=1;dc++) { const nr = r+dr, nc = col+dc; if (nr<0||nr>=minesSize||nc<0||nc>=minesSize) continue; const k = nr*minesSize+nc; if (!minesRevealed[k] && !minesFlags[k] && minesGrid[k] !== -1) minesReveal(k); } }
+  minesRender();
+  let opened = 0; minesRevealed.forEach(v => { if (v) opened++; });
+  if (opened === minesSize*minesSize - minesMines) { minesOver = true; document.getElementById('mines-status').innerText = '🏆 Победа! Все клетки открыты'; }
+}
+
+let fifteenGrid = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0];
+function fifteenRestart() {
+  fifteenGrid = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0];
+  for (let i=0;i<200;i++) { const emptyIdx = fifteenGrid.indexOf(0); const r = Math.floor(emptyIdx/4), c = emptyIdx%4; const opts = []; if (r>0) opts.push(emptyIdx-4); if (r<3) opts.push(emptyIdx+4); if (c>0) opts.push(emptyIdx-1); if (c<3) opts.push(emptyIdx+1); const pick = opts[Math.floor(Math.random()*opts.length)]; fifteenGrid[emptyIdx] = fifteenGrid[pick]; fifteenGrid[pick] = 0; }
+  document.getElementById('fifteen-status').innerText = 'Собери числа по порядку';
+  fifteenRender();
+}
+function fifteenRender() { const b = document.getElementById('fifteen-board'); b.innerHTML = ''; fifteenGrid.forEach((v,i) => { const cell = document.createElement('div'); cell.className = 'fifteen-cell' + (v === 0 ? ' empty' : ''); cell.innerText = v === 0 ? '' : v; cell.onclick = () => fifteenMove(i); b.appendChild(cell); }); let win = true; for (let i=0;i<15;i++) if (fifteenGrid[i] !== i+1) win = false; if (win) document.getElementById('fifteen-status').innerText = '🏆 Победа! Пятнашки собраны'; }
+function fifteenMove(i) { const empty = fifteenGrid.indexOf(0); const r = Math.floor(i/4), c = i%4, er = Math.floor(empty/4), ec = empty%4; if (Math.abs(r-er) + Math.abs(c-ec) === 1) { fifteenGrid[empty] = fifteenGrid[i]; fifteenGrid[i] = 0; fifteenRender(); } }
+
+const HANG_WORDS = ['АЛГОРИТМ','ГЕОМЕТРИЯ','ФИЗИКА','ХИМИЯ','БИОЛОГИЯ','ЛИТЕРАТУРА','ИСТОРИЯ','ИНФОРМАТИКА','МАТЕМАТИКА','КОМПЬЮТЕР','ПРОГРАММА','ТЕЛЕФОН','ШКОЛА','УЧИТЕЛЬ','ПЕРЕМЕНА','КАНИКУЛЫ'];
+let hangWord = '', hangGuessed = [], hangWrong = 0, hangMaxWrong = 6;
+function hangRestart() { hangWord = HANG_WORDS[Math.floor(Math.random()*HANG_WORDS.length)]; hangGuessed = []; hangWrong = 0; document.getElementById('hang-status').innerText = 'Угадай слово — ошибок: 0 / 6'; hangRender(); }
+function hangRender() { const w = document.getElementById('hang-word'); let html = ''; for (const ch of hangWord) html += hangGuessed.includes(ch) ? '<span class="found">'+ch+'</span>' : '_ '; w.innerHTML = html; const l = document.getElementById('hang-letters'); l.innerHTML = ''; const alpha = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'; for (const ch of alpha) { const btn = document.createElement('button'); btn.className = 'hang-letter'; if (hangGuessed.includes(ch) || hangWrong>=hangMaxWrong) { btn.classList.add('used'); if (hangGuessed.includes(ch)) btn.classList.add(hangWord.includes(ch) ? 'right' : 'wrong'); } btn.innerText = ch; btn.onclick = () => hangGuess(ch); l.appendChild(btn); } }
+function hangGuess(ch) { if (hangGuessed.includes(ch) || hangWrong >= hangMaxWrong) return; hangGuessed.push(ch); if (!hangWord.includes(ch)) hangWrong++; document.getElementById('hang-status').innerText = 'Ошибок: ' + hangWrong + ' / ' + hangMaxWrong; hangRender(); let allFound = true; for (const c of hangWord) if (!hangGuessed.includes(c)) allFound = false; if (allFound) document.getElementById('hang-status').innerText = '🏆 Победа! Слово: ' + hangWord; else if (hangWrong >= hangMaxWrong) document.getElementById('hang-status').innerText = '💀 Проигрыш. Слово: ' + hangWord; }
+
+let memoryCards = [], memoryOpen = [], memoryMatched = [], memoryMoves = 0, memoryBlock = false;
+const MEMORY_EMOJIS = ['🍎','🍌','🍇','🍓','🍒','🥝','🍑','🍍'];
+function memoryRestart() { const emojis = [...MEMORY_EMOJIS, ...MEMORY_EMOJIS]; for (let i=emojis.length-1;i>0;i--) { const j = Math.floor(Math.random()*(i+1)); [emojis[i], emojis[j]] = [emojis[j], emojis[i]]; } memoryCards = emojis; memoryOpen = []; memoryMatched = Array(16).fill(false); memoryMoves = 0; memoryBlock = false; document.getElementById('memory-moves').innerText = '0'; document.getElementById('memory-status').innerText = 'Найди все пары'; memoryRender(); }
+function memoryRender() { const b = document.getElementById('memory-board'); b.innerHTML = ''; memoryCards.forEach((emoji,i) => { const cell = document.createElement('div'); cell.className = 'memory-cell'; if (memoryMatched[i]) { cell.classList.add('matched'); cell.innerText = emoji; } else if (memoryOpen.includes(i)) { cell.classList.add('open'); cell.innerText = emoji; } else cell.innerText = '?'; cell.onclick = () => memoryClick(i); b.appendChild(cell); }); }
+function memoryClick(i) { if (memoryBlock || memoryMatched[i] || memoryOpen.includes(i)) return; memoryOpen.push(i); memoryRender(); if (memoryOpen.length === 2) { memoryMoves++; document.getElementById('memory-moves').innerText = memoryMoves; memoryBlock = true; setTimeout(() => { const [a,b] = memoryOpen; if (memoryCards[a] === memoryCards[b]) { memoryMatched[a] = true; memoryMatched[b] = true; } memoryOpen = []; memoryBlock = false; memoryRender(); if (memoryMatched.every(m => m)) document.getElementById('memory-status').innerText = '🏆 Победа! Ходов: ' + memoryMoves; }, 600); } }
+
+function restoreAppearance() {
+  try {
+    const theme = localStorage.getItem('jupiter_theme');
+    if (theme === 'light') { document.body.classList.add('light-theme'); document.getElementById('btn-light').classList.add('active'); document.getElementById('btn-dark').classList.remove('active'); }
+    const a = localStorage.getItem('jupiter_accent');
+    if (a) { const {c,g} = JSON.parse(a); document.documentElement.style.setProperty('--accent', c); document.documentElement.style.setProperty('--accent-grad', g); }
+    const f = localStorage.getItem('jupiter_font'); if (f) document.body.classList.add(f);
+    const s = localStorage.getItem('jupiter_shape'); if (s) document.documentElement.style.setProperty('--border-radius', s+'px');
+  } catch(e){}
+}
+
+window.onload = () => {
+  loadState(); loadChat(); loadWidgetSettings(); restoreAppearance();
+  scheduleData.currentDay = getCurrentDayIndex();
+  chosenOrder = []; activeHomeLesson = 0;
+  syncTodayDay();
+  document.querySelectorAll('.ai-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === aiMode));
+  // Применить сохранённые настройки виджета к UI (активные плитки)
+  document.querySelectorAll('[data-wsize]').forEach(el => el.classList.toggle('active', el.dataset.wsize === widgetSettings.size));
+  document.querySelectorAll('[data-wtheme]').forEach(el => el.classList.toggle('active', el.dataset.wtheme === widgetSettings.theme));
+  document.querySelectorAll('#widget-accent-picker .accent-circle').forEach(el => {
+    const c = el.style.background;
+    el.classList.toggle('selected', c.includes(widgetSettings.accent) || widgetSettings.accent.includes('#'));
+  });
+  document.querySelectorAll('#widget-shape-group .chip').forEach(el => {
+    // определим по onclick-строке
+    const m = el.getAttribute('onclick').match(/setWidgetShape\((\d+)/);
+    if (m) el.classList.toggle('active', parseInt(m[1]) === widgetSettings.radius);
+  });
+  const toggleBtn = document.getElementById('widget-schedule-toggle');
+  if (toggleBtn) toggleBtn.innerText = widgetSettings.showSchedule ? 'Вкл' : 'Выкл';
+
+  renderScheduleLists(); renderBreaksList(); renderAIProviderChips(); updateAIHero(); renderChat(); renderWidgetPreview();
+  lastAutoState = null; lastNextBlockKey = null;
+  updateTimer();
+  setInterval(updateTimer, 1000);
+  setInterval(() => {
+    const before = scheduleData.currentDay;
+    const todayIdx = getCurrentDayIndex();
+    if (before !== todayIdx) { scheduleData.currentDay = todayIdx; chosenOrder = []; activeHomeLesson = 0; syncTodayDay(); lastAutoState = null; lastNextBlockKey = null; renderScheduleLists(); updateTimer(); }
+    else syncTodayDay();
+  }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { syncTodayDay(); lastAutoState = null; lastNextBlockKey = null; renderScheduleLists(); updateTimer(); } });
+  document.addEventListener('keydown', e => {
+    if (!document.getElementById('game-snake').classList.contains('active')) return;
+    if (e.key === 'ArrowUp') snakeDir('up');
+    if (e.key === 'ArrowDown') snakeDir('down');
+    if (e.key === 'ArrowLeft') snakeDir('left');
+    if (e.key === 'ArrowRight') snakeDir('right');
+  });
+};
+window.addEventListener('beforeunload', () => { saveState(); saveChat(); });
+</script>
+</body>
+</html>
